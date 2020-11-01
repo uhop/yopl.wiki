@@ -8,7 +8,13 @@
   * Rule-based, logic programming style.
   * Both callback and generator styles are supported.
 
-It is the next generation of [heya-unify](https://www.npmjs.com/package/heya-unify) based on my unpublished project `yoctoProlog`.
+# Documentation
+
+TBD
+
+# Background
+
+It is the next generation of [heya-unify](https://www.npmjs.com/package/heya-unify) based on my unpublished project `yoctoProlog`. Generally, it implements Prolog-like logic programming primitives without a language. `yopl` is meant to be an embedded JavaScript-native unifier and solver to help with tricky logic algorithms.
 
 `heya-unify` was thoroughly documented in series of blog posts:
 
