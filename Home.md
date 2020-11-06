@@ -1,4 +1,4 @@
-`yopl`: a no dependency mini-library that provides:
+`yopl`: a no-dependency mini-library that provides:
 
 * Advanced deep equivalency for JavaScript structures.
   * Extensible to accommodate custom objects.
