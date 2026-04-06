@@ -34,6 +34,10 @@ solve(rules, 'member', [list, X], env => {
 // X = 3
 ```
 
+## Guides
+
+- [Writing rules](Writing-rules) — a complete tutorial on rule anatomy, term builders, control predicates, and a worked example.
+
 ## Module reference
 
 ### Solvers
