@@ -1,25 +1,64 @@
-`yopl`: a no-dependency mini-library that provides:
+# yopl
 
-* Advanced deep equivalency for JavaScript structures.
-  * Extensible to accommodate custom objects.
-* Unification.
-  * Identifying and capturing object fragments.
-* Logic solvers.
-  * Rule-based, logic programming style.
-  * Both callback and generator styles are supported.
+`yopl` is an ES6 mini-library that implements a Prolog-style logic solver in JavaScript. It provides:
 
-# Documentation
+- A small core solver with multiple driver styles (callback, generator, async callback, async generator).
+- A built-in rule library: system helpers, comparisons, arithmetic, bitwise, and boolean logic.
+- Unification powered by [`deep6`](https://www.npmjs.com/package/deep6) — yopl's only runtime dependency, itself a zero-dependency library.
 
-TBD
+## Installation
 
-# Background
+```bash
+npm install --save yopl
+```
 
-It is the next generation of [heya-unify](https://www.npmjs.com/package/heya-unify) based on my unpublished project `yoctoProlog`. Generally, it implements Prolog-like logic programming primitives without a language. `yopl` is meant to be an embedded JavaScript-native unifier and solver to help with tricky logic algorithms.
+## Quick start
 
-`heya-unify` was thoroughly documented in series of blog posts:
+```js
+import {variable} from 'deep6/env.js';
+import assemble from 'deep6/traverse/assemble.js';
+import solve from 'yopl';
 
-* [Unification for JS](https://www.lazutkin.com/blog/2014/05/18/unification-for-js/).
-* [When to unify in JS](https://www.lazutkin.com/blog/2014/06/05/when-to-unify-in-js/).
-* [heya-unify: custom unification](https://www.lazutkin.com/blog/2014/06/10/heya-unify-custom-unification/).
-* [heya-unify: incomplete objects](https://www.lazutkin.com/blog/2014/06/18/heya-unify-incomplete-objects/).
-* [heya-unify: back to JS](https://www.lazutkin.com/blog/2014/07/11/heya-unify-back-to-js/).
+const rules = {
+  member: [(V, X) => [{args: [{value: V, next: X}, V]}], (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]]
+};
+
+const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}};
+const X = variable('X');
+
+solve(rules, 'member', [list, X], env => {
+  console.log('X =', assemble(X, env));
+});
+// X = 1
+// X = 2
+// X = 3
+```
+
+## Module reference
+
+### Solvers
+
+- [solve](solve) — synchronous callback-style solver (the main entry).
+- [solvers‐gen](solvers‐gen) — synchronous generator-based solver.
+- [solvers‐async](solvers‐async) — asynchronous callback-style solver.
+- [solvers‐asyncGen](solvers‐asyncGen) — asynchronous generator-based solver.
+
+### Rule libraries
+
+- [rules‐system](rules‐system) — built-in helpers and control predicates: `head`, `term`, `list`, `cut`, `call`, `not`, `eq`, `true`, `fail`, type predicates, etc.
+- [rules‐comp](rules‐comp) — comparisons: `lt`, `le`, `gt`, `ge`, `nz`.
+- [rules‐math](rules‐math) — arithmetic: `add`, `sub`, `mul`, `div`, `neg`.
+- [rules‐bits](rules‐bits) — bitwise: `bitAnd`, `bitOr`, `bitXor`, `bitNot`.
+- [rules‐logic](rules‐logic) — boolean logic: `logicalAnd`, `logicalOr`, `logicalXor`, `logicalNot`.
+
+## Background
+
+`yopl` is the next generation of [heya-unify](https://www.npmjs.com/package/heya-unify), based on an unpublished project named `yoctoProlog`. It implements Prolog-like logic-programming primitives without a dedicated language; the goal is an embedded JavaScript-native unifier and solver for tricky logic algorithms.
+
+`heya-unify` was documented in a blog series:
+
+- [Unification for JS](https://www.lazutkin.com/blog/2014/05/18/unification-for-js/)
+- [When to unify in JS](https://www.lazutkin.com/blog/2014/06/05/when-to-unify-in-js/)
+- [heya-unify: custom unification](https://www.lazutkin.com/blog/2014/06/10/heya-unify-custom-unification/)
+- [heya-unify: incomplete objects](https://www.lazutkin.com/blog/2014/06/18/heya-unify-incomplete-objects/)
+- [heya-unify: back to JS](https://www.lazutkin.com/blog/2014/07/11/heya-unify-back-to-js/)
