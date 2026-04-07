@@ -4,7 +4,7 @@ Synchronous, **pull-based** solver. Same proof engine as [solve](solve), but exp
 
 ## Why a generator driver?
 
-A callback-style solver hands you every solution it finds, whether you want them or not. A generator-style solver lets the *caller* decide when (and whether) to ask for the next one. That changes what is easy:
+A callback-style solver hands you every solution it finds, whether you want them or not. A generator-style solver lets the _caller_ decide when (and whether) to ask for the next one. That changes what is easy:
 
 - **Lazy enumeration.** The proof loop suspends after each `yield env` and only resumes on the next `it.next()` (or the next iteration of `for...of`). If you only need the first solution, the solver only does the work for the first solution.
 - **Clean early termination.** `break` out of a `for...of` loop and the generator's `return()` cleans up — no exceptions, no flag variables. With [solve](solve) the only way to stop early is to throw.
@@ -42,10 +42,7 @@ import assemble from 'deep6/traverse/assemble.js';
 import gen from 'yopl/solvers/gen.js';
 
 const rules = {
-  member: [
-    (V, X) => [{args: [{value: V, next: X}, V]}],
-    (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]
-  ]
+  member: [(V, X) => [{args: [{value: V, next: X}, V]}], (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]]
 };
 
 const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}};

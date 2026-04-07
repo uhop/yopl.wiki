@@ -44,10 +44,10 @@ solve(rules, 'member', [list, X], env => {
 
 All four solvers share the same proof engine; they differ only in how they deliver solutions and whether they can `await`. Pick along two axes — sync vs async, push (callback) vs pull (generator):
 
-|              | **Push** (callback)             | **Pull** (generator)                      |
-| ------------ | ------------------------------- | ----------------------------------------- |
-| **Sync**     | [solve](solve) *(main entry)*   | [solvers-gen](solvers-gen)                |
-| **Async**    | [solvers-async](solvers-async)  | [solvers-asyncGen](solvers-asyncGen)      |
+|           | **Push** (callback)            | **Pull** (generator)                 |
+| --------- | ------------------------------ | ------------------------------------ |
+| **Sync**  | [solve](solve) _(main entry)_  | [solvers-gen](solvers-gen)           |
+| **Async** | [solvers-async](solvers-async) | [solvers-asyncGen](solvers-asyncGen) |
 
 - Use an **async** solver when a goal predicate or your result handler must `await`.
 - Use a **generator** solver when you want lazy enumeration, early termination via `break`, or to compose solutions through iterator utilities.

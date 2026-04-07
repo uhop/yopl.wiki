@@ -4,14 +4,14 @@ Asynchronous, **pull-based** solver. Combines the laziness of [solvers-gen](solv
 
 ## Why an async generator driver?
 
-This is the corner of the four-solver matrix you reach when you need *both*:
+This is the corner of the four-solver matrix you reach when you need _both_:
 
 - **`await` inside the proof loop** — because some goal predicate has to do I/O, hit a remote service, or otherwise wait. Sync solvers cannot host such predicates.
 - **Lazy, caller-driven enumeration** — because you want to stop after the first solution, take only the first N, interleave solutions with other work, or compose them through async iterator utilities. Callback solvers cannot give you that without contortions.
 
 The proof loop is `async`, so inline-function goal predicates may be `async` and the engine `await`s them exactly like [solvers-async](solvers-async). On top of that it `yield`s each solution back to the caller, so the engine pauses at every successful proof until the consumer asks for the next one — no callback ever runs ahead of (or behind) the consumer.
 
-This is the most powerful driver, and also the most expensive one: every step goes through both an async-function microtask *and* a generator suspension. Use it when you actually need both axes.
+This is the most powerful driver, and also the most expensive one: every step goes through both an async-function microtask _and_ a generator suspension. Use it when you actually need both axes.
 
 ## When to choose `solvers-asyncGen`
 
