@@ -1,4 +1,4 @@
-# solvers‐gen
+# solvers-gen
 
 Synchronous generator-based solver. Yields one `Env` per solution and supports lazy enumeration.
 

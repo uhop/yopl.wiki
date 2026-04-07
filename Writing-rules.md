@@ -236,6 +236,6 @@ This example shows the typical pattern:
 ## Where to look next
 
 - [solve](solve) — the main callback solver and the rule shape it accepts.
-- [solvers‐gen](solvers‐gen), [solvers‐async](solvers‐async), [solvers‐asyncGen](solvers‐asyncGen) — alternative drivers.
-- [rules‐system](rules‐system) — every helper and predicate in the system module, with examples.
-- [rules‐comp](rules‐comp), [rules‐math](rules‐math), [rules‐bits](rules‐bits), [rules‐logic](rules‐logic) — the built-in rule libraries.
+- [solvers-gen](solvers-gen), [solvers-async](solvers-async), [solvers-asyncGen](solvers-asyncGen) — alternative drivers.
+- [rules-system](rules-system) — every helper and predicate in the system module, with examples.
+- [rules-comp](rules-comp), [rules-math](rules-math), [rules-bits](rules-bits), [rules-logic](rules-logic) — the built-in rule libraries.

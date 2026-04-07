@@ -1,4 +1,4 @@
-# rules‐logic
+# rules-logic
 
 Boolean logic rule library. Operands are coerced to JavaScript booleans with `!!`.
 

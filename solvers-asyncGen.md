@@ -1,4 +1,4 @@
-# solvers‐asyncGen
+# solvers-asyncGen
 
 Asynchronous generator-based solver. Combines lazy enumeration with `await`-bearing goal predicates.
 

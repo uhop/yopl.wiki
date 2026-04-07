@@ -1,4 +1,4 @@
-# rules‐comp
+# rules-comp
 
 Comparison rule library. All comparisons require both operands to be bound and of the same comparable type (number or string).
 

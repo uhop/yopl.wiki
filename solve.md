@@ -56,4 +56,4 @@ A body goal can be:
 - a bare string (rule name with no args): `'true'`
 - an inline JS function `(env, goals, stack) => boolean | GoalFrame` for predicates implemented directly in JavaScript.
 
-See [rules‐system](rules‐system) for helpers (`head`, `term`, `list`, `cut`, `call`, …) that build these shapes ergonomically.
+See [rules-system](rules-system) for helpers (`head`, `term`, `list`, `cut`, `call`, …) that build these shapes ergonomically.

@@ -43,17 +43,17 @@ solve(rules, 'member', [list, X], env => {
 ### Solvers
 
 - [solve](solve) — synchronous callback-style solver (the main entry).
-- [solvers‐gen](solvers‐gen) — synchronous generator-based solver.
-- [solvers‐async](solvers‐async) — asynchronous callback-style solver.
-- [solvers‐asyncGen](solvers‐asyncGen) — asynchronous generator-based solver.
+- [solvers-gen](solvers-gen) — synchronous generator-based solver.
+- [solvers-async](solvers-async) — asynchronous callback-style solver.
+- [solvers-asyncGen](solvers-asyncGen) — asynchronous generator-based solver.
 
 ### Rule libraries
 
-- [rules‐system](rules‐system) — built-in helpers and control predicates: `head`, `term`, `list`, `cut`, `call`, `not`, `eq`, `true`, `fail`, type predicates, etc.
-- [rules‐comp](rules‐comp) — comparisons: `lt`, `le`, `gt`, `ge`, `nz`.
-- [rules‐math](rules‐math) — arithmetic: `add`, `sub`, `mul`, `div`, `neg`.
-- [rules‐bits](rules‐bits) — bitwise: `bitAnd`, `bitOr`, `bitXor`, `bitNot`.
-- [rules‐logic](rules‐logic) — boolean logic: `logicalAnd`, `logicalOr`, `logicalXor`, `logicalNot`.
+- [rules-system](rules-system) — built-in helpers and control predicates: `head`, `term`, `list`, `cut`, `call`, `not`, `eq`, `true`, `fail`, type predicates, etc.
+- [rules-comp](rules-comp) — comparisons: `lt`, `le`, `gt`, `ge`, `nz`.
+- [rules-math](rules-math) — arithmetic: `add`, `sub`, `mul`, `div`, `neg`.
+- [rules-bits](rules-bits) — bitwise: `bitAnd`, `bitOr`, `bitXor`, `bitNot`.
+- [rules-logic](rules-logic) — boolean logic: `logicalAnd`, `logicalOr`, `logicalXor`, `logicalNot`.
 
 ## Background
 

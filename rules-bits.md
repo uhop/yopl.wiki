@@ -1,4 +1,4 @@
-# rules‐bits
+# rules-bits
 
 Bitwise rule library.
 
@@ -54,7 +54,7 @@ const rules = {
 };
 ```
 
-For pure-arithmetic work, prefer the [`rules‐math`](rules‐math) library — bitwise tricks are clever but harder to read.
+For pure-arithmetic work, prefer the [`rules-math`](rules-math) library — bitwise tricks are clever but harder to read.
 
 ## Limitations
 

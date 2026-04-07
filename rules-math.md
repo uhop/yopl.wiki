@@ -1,4 +1,4 @@
-# rules‐math
+# rules-math
 
 Arithmetic rule library. Each predicate defines a relation between its operands and is **reversible** — given any two of three operands, the rule solves for the third.
 
@@ -53,7 +53,7 @@ Reversible multiplication. Shortcut clauses for `0 × _ = 0`, `_ × 0 = 0`, `1 �
 
 ### `div(X, Y, Z)` — `X ÷ Y = Z`
 
-Reversible division. Shortcut clauses for `0 ÷ _ = 0`, `X ÷ X = 1`, `X ÷ 1 = X`. **No guard against division by zero in the general clause** — guard yourself with `nz` from [rules‐comp](rules‐comp) when needed.
+Reversible division. Shortcut clauses for `0 ÷ _ = 0`, `X ÷ X = 1`, `X ÷ 1 = X`. **No guard against division by zero in the general clause** — guard yourself with `nz` from [rules-comp](rules-comp) when needed.
 
 ### `neg(X, Y)` — `Y = −X`
 

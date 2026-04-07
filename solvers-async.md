@@ -1,4 +1,4 @@
-# solvers‐async
+# solvers-async
 
 Asynchronous callback-style solver. Use this driver when goal predicates need to `await` (e.g. I/O-bound rules).
 

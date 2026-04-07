@@ -1,4 +1,4 @@
-# rules‐system
+# rules-system
 
 Built-in helpers and control predicates. Provides both the low-level term builders used to write rules and a `rules` object you can spread into your own rule database.
 
