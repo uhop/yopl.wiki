@@ -1,4 +1,12 @@
-# yopl
+# Dashboard
+
+[![Node.js CI][node-ci-img]][node-ci-url]
+[![NPM version][npm-img]][npm-url]
+
+[npm-img]: https://img.shields.io/npm/v/yopl.svg
+[npm-url]: https://npmjs.org/package/yopl
+[node-ci-img]: https://github.com/uhop/yopl/actions/workflows/tests.yml/badge.svg
+[node-ci-url]: https://github.com/uhop/yopl/actions/workflows/tests.yml
 
 `yopl` is an ES6 mini-library that implements a Prolog-style logic solver in JavaScript. It provides:
 
