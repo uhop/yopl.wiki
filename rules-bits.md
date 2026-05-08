@@ -39,7 +39,7 @@ solve(bitsRules, 'bitXor', [0b1100, Y, 0b0110], env => {
 
 ### `bitNot(X, Y)` — `Y = ~X`
 
-Reversible bitwise NOT. Shortcut clause for `bitNot(0, 0)`... wait, that's actually `~0 = -1`, so the shortcut is `~~X = X` family — see source for the exact clauses.
+Reversible bitwise NOT. Either argument may be unbound and is solved for; with both bound the rule behaves as a check.
 
 ## Use cases
 

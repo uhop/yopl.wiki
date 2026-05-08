@@ -104,7 +104,7 @@ import asyncSolve from 'yopl/solvers/async.js'; // async callback
 import asyncGen from 'yopl/solvers/asyncGen.js'; // async generator
 ```
 
-All four take `(rules, name, args, callback?)` and search for every solution. Use `assemble(variable, env)` from `deep6/traverse/assemble.js` to extract bound values from the per-solution environment.
+The two callback solvers take `(rules, name, args, callback)` and invoke the callback once per solution; the two generator solvers take `(rules, name, args)` and yield each solution. Use `assemble(variable, env)` from `deep6/traverse/assemble.js` to extract bound values from the per-solution environment.
 
 ```js
 import {variable} from 'deep6/env.js';
