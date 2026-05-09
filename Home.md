@@ -8,6 +8,8 @@
 [node-ci-img]: https://github.com/uhop/yopl/actions/workflows/tests.yml/badge.svg
 [node-ci-url]: https://github.com/uhop/yopl/actions/workflows/tests.yml
 
+# About
+
 `yopl` is an ES6 mini-library that implements a Prolog-style logic solver in JavaScript. It provides:
 
 - A small core solver with multiple driver styles (callback, generator, async callback, async generator).
@@ -77,8 +79,8 @@ See [solve](solve) for the full motivation and shared rule shape.
 
 `heya-unify` was documented in a blog series:
 
-- [Unification for JS](https://www.lazutkin.com/blog/2014/05/18/unification-for-js/)
-- [When to unify in JS](https://www.lazutkin.com/blog/2014/06/05/when-to-unify-in-js/)
-- [heya-unify: custom unification](https://www.lazutkin.com/blog/2014/06/10/heya-unify-custom-unification/)
-- [heya-unify: incomplete objects](https://www.lazutkin.com/blog/2014/06/18/heya-unify-incomplete-objects/)
-- [heya-unify: back to JS](https://www.lazutkin.com/blog/2014/07/11/heya-unify-back-to-js/)
+- [Unification for JS](https://www.lazutkin.com/blog/2014-05-18-unification-for-js)
+- [When to unify in JS](https://www.lazutkin.com/blog/2014-06-05-when-to-unify-in-js)
+- [heya-unify: custom unification](https://www.lazutkin.com/blog/2014-06-10-heya-unify-custom-unification)
+- [heya-unify: incomplete objects](https://www.lazutkin.com/blog/2014-06-18-heya-unify-incomplete-objects)
+- [heya-unify: back to JS](https://www.lazutkin.com/blog/2014-07-11-heya-unify-back-to-js)
