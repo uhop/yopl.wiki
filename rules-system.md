@@ -118,7 +118,7 @@ Spreadable rule database. The remainder of this section covers each predicate, w
 
 ### Type predicates
 
-`isVar`, `isNonVar`, `isNumber`, `isString`, `isNull`, `isUndefined`, `isArray` — all unary, all check the type of their single argument in the current environment. They are guards: succeed when the type matches, fail otherwise.
+`isVar`, `isNonVar`, `isNumber`, `isString`, `isNull`, `isUndefined` — all unary, all check the type of their single argument in the current environment. They are guards: succeed when the type matches, fail otherwise.
 
 ```js
 const X = variable('X');
@@ -135,6 +135,8 @@ const rules = {
 };
 ```
 
+For JS-native type tests (`isArray`, `isMap`, `isSet`, `isDate`) see [rules-native](rules-native).
+
 ### `eq` / `unify`
 
 ```ts
@@ -150,6 +152,36 @@ solve(systemRules, 'eq', [X, 42], env => {
   // X is bound to 42 here
 });
 ```
+
+### `unifyOpts(X, Y, Opts)`
+
+```ts
+unifyOpts(X, Y, Opts);
+```
+
+Unify `X` and `Y` with a per-call deep6 options bag. The env's baseline `options` is restored before the goal returns, so the override is scoped to a single unification.
+
+`Opts` must be bound to a non-null JS object. Recognized keys:
+
+| Key               | Effect                                                                         |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `openObjects`     | plain objects: unify only common keys (`solve` sets this to `true` by default) |
+| `openArrays`      | arrays: unify only at common indices                                           |
+| `openMaps`        | `Map`s: unify only at common keys                                              |
+| `openSets`        | `Set`s: open-membership semantics                                              |
+| `loose`           | `==` instead of `===` for primitives (`1 == "1"`)                              |
+| `circular`        | track visited nodes; safe with cyclic structures                               |
+| `ignoreFunctions` | skip function-vs-function comparison                                           |
+| `signedZero`      | distinguish `+0` and `-0`                                                      |
+| `symbols`         | also compare symbol-keyed properties                                           |
+
+```js
+// Strict-equality clause: opt OUT of openObjects so both sides must
+// have the same key set.
+const rules = lowerRules([rule('strictEq', 2)(clause`(X, Y) :- unifyOpts(X, Y, ${Lit({openObjects: false})})`)]);
+```
+
+The third argument is an ordinary JS value (not IR) when called at the runtime boundary, but inside a clause source you must wrap it with `Lit({...})` — raw plain-object interpolation throws via the auto-wrap fence. See [compile-overview](compile-overview) for the full auto-wrap policy.
 
 ### `notEq` / `notUnifiable`
 

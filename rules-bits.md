@@ -23,7 +23,19 @@ solve(bitsRules, 'bitAnd', [0b1100, 0b1010, Z], env => {
 
 ### `bitOr(X, Y, Z)` — `X | Y = Z`
 
-Forward-only, same constraints as `bitAnd`. OR is also non-invertible.
+Forward (`X` and `Y` bound → `Z` computed; all three bound → check) plus **zero-identity reverse mode**: queries with `X` (or `Y`) bound to `0` resolve via `(0, Y, Y)` / `(X, 0, X)` fact clauses.
+
+```js
+// 0 | Y = 5  →  Y = 5
+const Y = variable('Y');
+solve(bitsRules, 'bitOr', [0, Y, 5], env => console.log(assemble(Y, env))); // 5
+
+// X | 0 = 5  →  X = 5
+const X = variable('X');
+solve(bitsRules, 'bitOr', [X, 0, 5], env => console.log(assemble(X, env))); // 5
+```
+
+Other reverse modes (e.g. `X | Y = Z` with neither operand at zero) are not enumerated — multiple `(X, Y)` pairs produce the same `Z` and the rule won't speculate. The forward path also cuts after success, so identity facts don't double-emit forward solutions like `bitOr(0, 5, Z)`.
 
 ### `bitXor(X, Y, Z)` — `X ^ Y = Z`
 
@@ -59,4 +71,4 @@ For pure-arithmetic work, prefer the [`rules-math`](rules-math) library — bitw
 ## Limitations
 
 - Operands must be plain JavaScript numbers. The native `&`, `|`, `^`, `~` operators coerce to 32-bit signed integers, so values outside that range are truncated.
-- `bitAnd` and `bitOr` are not reversible.
+- `bitAnd` is not reversible — the AND identities don't usefully constrain a missing operand. `bitOr` reverses only via the zero-identity facts above (`0 | Y = Y`, `X | 0 = X`).

@@ -2,6 +2,8 @@
 
 A complete guide to authoring `yopl` rules. After reading this page you should be able to define your own rule database, run it through any of the four solvers, and reach for the right control predicate when you need it.
 
+> **For most new rules, prefer the per-clause compiler DSL.** See [compile-overview](compile-overview) — the `rule(name, arity)(...)` + tagged-template clause syntax reads like Prolog, catches arity drift at validation time, and emits the right `call(...)` wrapping automatically. This page documents the underlying hand-written encoding the compiler lowers to. You'll still want it for low-level work (control predicates that need direct stack access, integration with custom unifiers, etc.) but it's no longer the recommended starting point.
+
 ## What a rule is
 
 A **rule** in `yopl` is a JavaScript function that, given a fresh batch of _logical variables_, returns an array of **terms**. The first element of that array is the rule's **head**; the remaining elements are the **body**.
