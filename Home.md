@@ -50,6 +50,8 @@ solve(rules, 'member', [list, X], env => {
 - [compile-overview](compile-overview) — the rule compiler IR + lowering + per-clause `clause\`...\`` DSL.
 - [compile-prolog](compile-prolog) — strict-Prolog tagged-template parser (`prolog\`...\``, `prologClause\`...\``, `prologFile`).
 - [Writing rules](Writing-rules) — the older hand-written encoding (still supported, still useful for low-level work).
+- [Using deep6](Using-deep6) — pattern catalog for custom predicates that call deep6 directly: Env lifecycle, variable inspection, unify entry, sentinels.
+- [Search feasibility](Search-feasibility) — where naïve backtracking hits the wall (empirical limits on yopl 1.4.0) and how to mitigate.
 
 ## Module reference
 
