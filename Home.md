@@ -82,6 +82,10 @@ See [solve](solve) for the full motivation and shared rule shape.
 - [compile-overview](compile-overview) — IR, lowering, validation, the per-clause `clause\`...\``DSL, and the`Lit`-walker.
 - [compile-prolog](compile-prolog) — strict-Prolog tagged-template parsers (`prolog\`...\``, `prologClause\`...\``), filesystem loaders (`prologFile`, `prologFileAsync`), body operators, op directives, source-map opt-in.
 
+## Release history
+
+- [Release-notes](Release-notes) — long-form per-release changelog with internal-change context.
+
 ## Background
 
 `yopl` is the next generation of [heya-unify](https://www.npmjs.com/package/heya-unify), based on an unpublished project named `yoctoProlog`. It implements Prolog-like logic-programming primitives without a dedicated language; the goal is an embedded JavaScript-native unifier and solver for tricky logic algorithms.

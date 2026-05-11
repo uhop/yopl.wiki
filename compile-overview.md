@@ -127,8 +127,8 @@ The interpolation must span complete lexemes; tagged-template chunks are lexed i
 `Lit(value)` lowers per activation. The walker descends into plain objects and arrays inside the value, and recursively lowers any nested IR node (`Var`, `Wild`, `Cons`, `Compound`, `Lit`) with the activation's fresh logic Variables. So an object literal doubles as a pattern matcher and a constructor:
 
 ```js
-import {rule, clause} from 'yopl/compile/clause/index.js';
-import {Lit, Var} from 'yopl/compile/ir.js';
+import {rule, clause} from 'yopl/compile/clause';
+import {Lit, Var} from 'yopl/compile';
 
 // Match any object whose `age` field is X; bind X.
 clause`(${Lit({age: Var('A')})}, A) :- ...`;
@@ -143,7 +143,7 @@ The walker is gated on a closed set of IR `kind` discriminators (`var | wildcard
 
 ## IR constructors
 
-Imported from `yopl/compile/ir.js`.
+Imported from `yopl/compile`.
 
 ### Terms
 
@@ -211,7 +211,7 @@ clause`(${X}) :- ${({[X.name]: x}) =>
 
 ## Lowering
 
-Imported from `yopl/compile/lower.js`.
+Imported from `yopl/compile`.
 
 | Function            | Returns                                                        |
 | ------------------- | -------------------------------------------------------------- |
@@ -222,7 +222,7 @@ Each clause is walked per activation with fresh logic Variables — the IR is re
 
 ## Validation
 
-Imported from `yopl/compile/validate.js`.
+Imported from `yopl/compile`.
 
 | Function                           | Returns                                  |
 | ---------------------------------- | ---------------------------------------- |
