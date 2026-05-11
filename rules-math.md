@@ -59,6 +59,52 @@ Reversible division. Shortcut clauses for `0 ÷ _ = 0`, `X ÷ X = 1`, `X ÷ 1 = 
 
 Reversible negation. Shortcut clause for `neg(0, 0)`.
 
+### `is(X, Expr)` — `X = eval(Expr)`
+
+Evaluates an arithmetic expression on the right and unifies the result with the left. Mirrors ISO Prolog's `X is Expr`. Throws on insufficiently-instantiated subterms (matching Prolog's `instantiation_error`); returns `false` on type mismatches.
+
+```js
+import {prolog} from 'yopl/compile/prolog';
+import {rules as systemRules} from 'yopl/rules/system.js';
+import {rules as mathRules} from 'yopl/rules/math.js';
+
+const rules = {
+  ...systemRules,
+  ...mathRules,
+  ...prolog`
+  square(X, Y) :- Y is X * X.
+`
+};
+solve(rules, 'square', [4, v('Y')], env => console.log(assemble(v('Y'), env))); // 16
+```
+
+The op-table is registered with `is` at priority 700 (xfx), so `Y is X * X` parses as `is(Y, *(X, X))`. Surface ops covered:
+
+| Operator                                           | Arity | Meaning                                          |
+| -------------------------------------------------- | ----- | ------------------------------------------------ |
+| `+`, `-`, `*`, `/`                                 | 2     | Standard binary arithmetic.                      |
+| `//`                                               | 2     | Integer division (`Math.trunc(a / b)`).          |
+| `mod`                                              | 2     | Modulo (Euclidean — always non-negative result). |
+| `min`, `max`                                       | 2     | Numeric min / max.                               |
+| `+`, `-`                                           | 1     | Unary plus / negation.                           |
+| `abs`, `sqrt`, `floor`, `ceiling`, `round`, `sign` | 1     | Standard math functions.                         |
+
+Functor form is also accepted for any of these: `Y is abs(X)`.
+
+### `=:=(X, Y)` — arithmetic equality
+
+Both sides are evaluated as arithmetic expressions (via the same `evalExpr` walker `is/2` uses), then compared with `===`.
+
+```js
+prolog`q(X) :- X = 7, X =:= 3 + 4.`; // succeeds
+```
+
+Distinct from unification (`=` / `eq`) — `X = 3 + 4` would unify `X` with the compound term `3 + 4`, while `X =:= 3 + 4` evaluates the RHS arithmetically.
+
+### `=\=(X, Y)` — arithmetic inequality
+
+Symmetric to `=:=`. Both sides evaluated; succeeds when the resulting numbers are not `===`.
+
 ## Use cases
 
 Arithmetic predicates shine when _composed_ with each other and with the rest of the rule library. A few patterns:
@@ -81,5 +127,7 @@ const rules = {
 ## Limitations
 
 - All operands must be plain JavaScript numbers; `BigInt` is not supported.
-- Equality uses `===`, so `0 + 0.1 === 0.1` is false on some inputs due to IEEE-754 — be careful with the all-bound check form.
+- Equality uses `===`, so `0 + 0.1 === 0.1` is false on some inputs due to IEEE-754 — be careful with the all-bound check form (and with `=:=` / `=\=` on non-integer arithmetic).
 - The general clause commits via `cut` after a successful arithmetic resolution, so the shortcut clauses are unreachable when the general clause already produces a binding.
+- `is/2` is **not reversible** — the LHS may be a Variable to bind, but the RHS expression must evaluate to a concrete number. For relational arithmetic that solves any one of three operands from the other two, use `add` / `sub` / `mul` / `div` / `neg`.
+- `<` / `>` / `=<` / `>=` (in [rules-comp](rules-comp)) compare bound numeric values via `<` / `>` JS operators directly; they do **not** evaluate compound expressions on either side. Wrap in `is/2` first if you need that: `Y is X + 1, Y > 10`.

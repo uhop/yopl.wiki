@@ -14,7 +14,7 @@
 
 - A small core solver with multiple driver styles (callback, generator, async callback, async generator).
 - A built-in rule library: system helpers, comparisons, arithmetic, bitwise, boolean logic, and JS-native bridges (Array / Map / Set / Date).
-- A rule compiler with a per-clause tagged-template DSL — write rules declaratively, catch arity drift at compile time.
+- A rule compiler with two tagged-template front-ends — a per-clause DSL (`clause\`...\``) and a strict-Prolog whole-program parser (`prolog\`...\``) — write rules declaratively, catch arity drift at compile time.
 - Unification powered by [`deep6`](https://www.npmjs.com/package/deep6) — yopl's only runtime dependency, itself a zero-dependency library.
 
 ## Installation
@@ -47,7 +47,8 @@ solve(rules, 'member', [list, X], env => {
 
 ## Guides
 
-- [compile-overview](compile-overview) — the rule compiler and per-clause DSL (recommended for new rules).
+- [compile-overview](compile-overview) — the rule compiler IR + lowering + per-clause `clause\`...\`` DSL.
+- [compile-prolog](compile-prolog) — strict-Prolog tagged-template parser (`prolog\`...\``, `prologClause\`...\``, `prologFile`).
 - [Writing rules](Writing-rules) — the older hand-written encoding (still supported, still useful for low-level work).
 
 ## Module reference
@@ -72,13 +73,14 @@ See [solve](solve) for the full motivation and shared rule shape.
 - [rules-system](rules-system) — generic logic primitives: `head`, `term`, `list`, `cut`, `call`, `not`, `eq`, `unifyOpts`, `true`, `fail`, generic type predicates, higher-order (`map`, `filter`, `foldl`, …).
 - [rules-native](rules-native) — JS-native bridges: `arrayList` / `arrayGet` / `arraySet` / `arrayLength`, `mapEntries` / `mapGet` / `mapHas`, `setItems` / `setHas`, `dateTimestamp` / `dateComponents` / `dateComponentsUTC`, plus type tests `isArray` / `isMap` / `isSet` / `isDate`.
 - [rules-comp](rules-comp) — comparisons: `lt`, `le`, `gt`, `ge`, `nz`.
-- [rules-math](rules-math) — arithmetic: `add`, `sub`, `mul`, `div`, `neg`.
+- [rules-math](rules-math) — arithmetic: `add`, `sub`, `mul`, `div`, `neg` (each reversible); `is/2` arithmetic-expression evaluator; `=:=` / `=\=` arithmetic comparison.
 - [rules-bits](rules-bits) — bitwise: `bitAnd`, `bitOr`, `bitXor`, `bitNot`.
 - [rules-logic](rules-logic) — boolean logic: `logicalAnd`, `logicalOr`, `logicalXor`, `logicalNot`.
 
 ### Compiler
 
-- [compile-overview](compile-overview) — IR, lowering, the per-clause DSL, the `Lit`-walker, and validation.
+- [compile-overview](compile-overview) — IR, lowering, validation, the per-clause `clause\`...\``DSL, and the`Lit`-walker.
+- [compile-prolog](compile-prolog) — strict-Prolog tagged-template parsers (`prolog\`...\``, `prologClause\`...\``), filesystem loaders (`prologFile`, `prologFileAsync`), body operators, op directives, source-map opt-in.
 
 ## Background
 

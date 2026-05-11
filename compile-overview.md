@@ -1,12 +1,12 @@
 # compile-overview
 
-The rule compiler ships in `src/compile/`. It provides a pure-data **IR** (5 Term kinds + 4 Goal kinds + Clause + Rule), a **lowering pass** that produces runtime rule functions, and a **per-clause tagged-template DSL** for writing rules declaratively.
+The rule compiler ships in `src/compile/`. It provides a pure-data **IR** (5 Term kinds + 4 Goal kinds + Clause + Rule), a **lowering pass** that produces runtime rule functions, and **two tagged-template front-ends**: a **per-clause DSL** (`clause\`...\``) and a **strict-Prolog whole-program parser** (`prolog\`...\``). Both front-ends emit identical IR for the shared subset.
 
 ```
-front-end          IR             lower.js              src/solve.js
+front-ends         IR             lower.js              src/solve.js
 ─────────────────  ─────────────  ────────────────────  ─────────────
 clause`...`        Rule {           function (...vars) {  rules[name] =
-                     name             ...                  [fn1, fn2, ...]
+prolog`...`          name             ...                  [fn1, fn2, ...]
                      arity          }
                      clauses[]      function (...vars) {
                    }                  ...
@@ -16,26 +16,48 @@ clause`...`        Rule {           function (...vars) {  rules[name] =
 
 Front-ends emit IR; the runtime never sees IR. Lowering is the only place that knows the runtime rule shape — front-ends and the IR are insulated.
 
-The full design (IR shapes, lowering decisions, the `Lit`-walker, validation) is in [`dev-docs/compiler-ir.md`](https://github.com/uhop/yopl/blob/master/dev-docs/compiler-ir.md). This page is the user-facing reference.
+The full design (IR shapes, lowering decisions, the `Lit`-walker, validation) is in [`dev-docs/compiler-ir.md`](https://github.com/uhop/yopl/blob/master/dev-docs/compiler-ir.md). This page is the user-facing reference for the IR + lowering + per-clause DSL; the strict-Prolog form has its own page at [compile-prolog](compile-prolog).
+
+## Public subpaths
+
+| Import path                | Exports                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `yopl/compile`             | IR constructors + `lowerRule` / `lowerRules` + `validate` / `validateOrThrow` + `IR` symbol + deep6 re-exports.   |
+| `yopl/compile/clause`      | Per-clause tagged-template DSL: `rule(name, arity)(clause\`...\`, ...)`.                                          |
+| `yopl/compile/prolog`      | Strict-Prolog tagged-template parsers: `prolog\`...\``, `prologClause\`...\``.                                    |
+| `yopl/compile/prolog/file` | Filesystem-backed loaders for `.pl` files: `prologFile`, `prologFileAsync`. (Node / Bun / Deno; needs `node:fs`.) |
 
 ## Quick start
 
 ```js
 import solve from 'yopl';
-import {variable as v} from 'deep6/unify.js';
+import {variable as v} from 'deep6/env.js';
 import assemble from 'deep6/traverse/assemble.js';
-import {rule, clause} from 'yopl/compile/clause/index.js';
-import {lowerRules} from 'yopl/compile/lower.js';
+import {rule, clause} from 'yopl/compile/clause';
+import {lowerRules} from 'yopl/compile';
 
 const rules = lowerRules([rule('member', 2)(clause`(X, [X | _])`, clause`(X, [_ | T]) :- member(X, T)`)]);
 
 const X = v('X');
 const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}};
-solve(rules, 'member', [list, X], env => console.log(assemble(X, env)));
+solve(rules, 'member', [X, list], env => console.log(assemble(X, env)));
 // 1, 2, 3
 ```
 
-Compare to the [hand-written encoding in Writing-rules](Writing-rules) — the compiler emits the right `call(...)` wrapping automatically and the validator catches arity drift at compile time.
+For program-style source with multi-clause rules in one tag, use the strict-Prolog form:
+
+```js
+import {prolog} from 'yopl/compile/prolog';
+
+const rules = prolog`
+  member(X, [X | _]).
+  member(X, [_ | T]) :- member(X, T).
+`;
+```
+
+See [compile-prolog](compile-prolog) for the strict-Prolog tag's full surface (body operators, `op/3` directives, file loading, source maps).
+
+Compare both to the [hand-written encoding in Writing-rules](Writing-rules) — both compiled forms emit the right `call(...)` wrapping automatically and the validator catches arity drift at compile time.
 
 ## The clause DSL
 
@@ -95,6 +117,10 @@ clause`(X, ${'item' + i})`; // OK — primitive auto-wraps to Lit('item5')
 ```
 
 The interpolation must span complete lexemes; tagged-template chunks are lexed independently.
+
+### Source positions
+
+`clause\`...\``always attaches an optional`source: {line, col}`annotation to the resulting`Clause`IR (each tag is one clause; the cost is negligible). The strict-Prolog tag opts into this via a`sourceMap: true` configurator option — see [compile-prolog § Source maps](compile-prolog#source-maps).
 
 ## The Lit-walker
 
@@ -220,7 +246,10 @@ Recognized keys: `openObjects`, `openArrays`, `openMaps`, `openSets`, `loose`, `
 ## See also
 
 - [Home](Home) — module overview.
+- [compile-prolog](compile-prolog) — strict-Prolog tagged-template front-end (`prolog\`...\``, `prologClause\`...\``, `prologFile`).
 - [rules-system](rules-system) — generic logic-programming predicates (`unifyOpts`, type tests, control flow, higher-order).
+- [rules-math](rules-math) — arithmetic predicates including `is/2`, `=:=`, `=\=`.
 - [rules-native](rules-native) — JS-native bridge predicates (Array / Map / Set / Date).
 - [Writing-rules](Writing-rules) — older hand-written rule encoding (still supported).
-- [`dev-docs/compiler-ir.md`](https://github.com/uhop/yopl/blob/master/dev-docs/compiler-ir.md) — internal design rationale, decisions, practical patterns.
+- [`dev-docs/compiler-ir.md`](https://github.com/uhop/yopl/blob/master/dev-docs/compiler-ir.md) — IR design rationale, decisions, practical patterns.
+- [`dev-docs/prolog-parser.md`](https://github.com/uhop/yopl/blob/master/dev-docs/prolog-parser.md) — strict-Prolog parser internals (Pratt, body-expr, goalize, helper rules).

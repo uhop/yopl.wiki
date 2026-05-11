@@ -5,6 +5,224 @@ The repo's `README.md` carries cliff-notes for users skimming GitHub; this
 page is the canonical history with internal-change context, motivation, and
 credits.
 
+## 1.4.0 — 2026-05-10
+
+**Strict-Prolog front-end and IR-level performance dogfood.** Largest
+follow-up since the 1.3.0 compiler MVP: a complete Prolog program parser
+shares the IR with the per-clause DSL; the IR + lowering + validation
+surface is now exposed via clean public subpaths; per-clause source
+positions thread through to validator issues and runtime fns; a parity
+bench surfaces the codegen opportunity.
+
+### Strict-Prolog tagged-template parser
+
+- **`prolog\`...\``** (`yopl/compile/prolog`) — multi-clause program
+  parser. Returns the lowered runtime `Rules` dict by default with the
+  parsed IR attached under `Symbol.for('yopl.ir')`; pass `{lower: false}`
+  via the configurator to get the IR dict directly. Three call shapes
+  (tag form, function form, configurator) lifted from `dollar-shell`'s
+  `bqSpawn` polymorphic-tag pattern.
+- **`prologClause\`...\``** — single-clause variant; trailing `.`
+  optional. Returns `{name, head, body, helpers?}` where `name` is the
+  head functor.
+- **Body operators.** `,` (conjunction at 1000), `;` (disjunction at
+  1100, mints `$or_<N>` helper rules), `->` (if-then at 1050, mints
+  `$ite_<N>` helpers), `\+` (negation at 900, desugars to `Call('not',
+[G])`). Cut inside `;` / `->` branches scopes opaquely to the
+  helper — transparent cut deferred until a real use case appears.
+- **Goal aliases.** Symbolic operators in body position auto-alias to
+  yopl runtime predicates: `=`→`eq`, `\=`→`notEq`, `==`→`eq`,
+  `\==`→`notEq`, `<`→`lt`, `>`→`gt`, `=<`→`le`, `>=`→`ge`. Applied at
+  goalize time, not the op table — so `foo(X = Y)` in arg position
+  emits `Compound('=', ...)` while top-level `X = Y` in body emits
+  `Call('eq', ...)`.
+- **`op/3` and `op/4` directives.** ISO `:- op(P, T, N).` (3-arg) and
+  yopl-canonical `:- op(P, T, N, Pred).` (4-arg with target alias).
+  Per-invocation parser scope — directives mutate a clone of the input
+  table, never the caller's.
+- **Bare lowercase atoms** in arg position parse as `Lit(name)`
+  (string-atom literals), matching yopl's runtime convention. The
+  per-clause `clause\`...\`` DSL still rejects bare atoms.
+- **All five built-in rule modules ported** (`system`, `comp`, `math`,
+  `bits`, `logic`) — the existing 535-test suite now exercises both
+  front-ends through the same `rules` exports.
+- **IR-equivalence dogfood** (`tests/test-prolog-dogfood.js`) — for a
+  representative sample of patterns, parses each rule both ways and
+  deep-equals the IR (`Js.factory` compared by `===`). Makes the
+  "iter-2 IR ≡ iter-1 IR" design promise tactile.
+
+### `prologFile` / `prologFileAsync`
+
+Filesystem-backed convenience loaders at `yopl/compile/prolog/file`:
+
+```js
+import {prologFile, prologFileAsync} from 'yopl/compile/prolog/file';
+const rules = prologFile(new URL('./family.pl', import.meta.url));
+const [a, b] = await Promise.all([prologFileAsync(urlA), prologFileAsync(urlB)]);
+```
+
+Both wrap `node:fs` `readFileSync` / `fs/promises.readFile`. Lives in
+its own subpath so browser bundles without filesystem access don't
+pull in `node:fs`. Works in Node, Bun, and Deno (Deno via its
+Node-compat layer; same module loads unmodified in all three).
+
+When `sourceMap: true` is passed, `file` defaults to the URL/path.
+
+### Public IR exposure
+
+Three explicit subpath exports replace the older
+`yopl/compile/<file>.js` deep imports (which still resolve via the
+wildcard fallback):
+
+| Subpath                    | Surface                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yopl/compile`             | IR constructors + `lowerRule` / `lowerRules` + `validate` / `validateOrThrow` + the `IR` symbol + `open` / `soft` / `_` / `any` from deep6. |
+| `yopl/compile/clause`      | Per-clause DSL: `rule`, `clause`.                                                                                                           |
+| `yopl/compile/prolog`      | Strict-Prolog tags: `prolog`, `prologClause`.                                                                                               |
+| `yopl/compile/prolog/file` | `prologFile`, `prologFileAsync`.                                                                                                            |
+
+Full TypeScript typings for each. Backfilled the `IR` symbol export
+in `yopl/compile/ir.d.ts` (was emitted at runtime but missing from
+the typings).
+
+### Source-map support (opt-in)
+
+`Clause` IR carries an optional `source: {file?, line, col}` field.
+The lexer always tracks positions (transient memory, GC'd after
+parse); attaching the metadata to clauses is opt-in via the `prolog` /
+`prologClause` configurator's `sourceMap: true` flag — defaults to
+`false` so production deployments skip the per-clause cost
+(~50 bytes / clause permanent memory; ~280 KB on a 5000-clause
+program).
+
+When on:
+
+- Both front-ends populate `Clause.source` from the lexer's position
+  tracker.
+- The `file` configurator option (silently ignored when `sourceMap`
+  is off) populates `source.file`. `prologFile` / `prologFileAsync`
+  default `file` to the URL.
+- `lowerClause` attaches `source` to the runtime fn as a
+  non-enumerable property — error reporters can introspect it without
+  disturbing JSON serialization of the rules dict.
+- `validate` includes `source` on per-clause `Issue` objects and
+  appends a `[file:line:col]` suffix to the issue's `message`.
+
+The per-clause `clause\`...\`` DSL keeps source always-on (each tag is
+one clause; cost is negligible).
+
+### Arithmetic predicates
+
+- **`is/2`** (`math.js`). `evalExpr(term, env)` recursively walks the
+  RHS term tree, dispatching compound nodes to `ARITH_BINARY` /
+  `ARITH_UNARY` lookup tables. Throws on insufficiently-instantiated
+  subterms (matches ISO Prolog's `instantiation_error`). Op-table
+  additions: `is` (700 xfx), `mod` (400 yfx), `//` (400 yfx). Ops
+  covered: binary `+`, `-`, `*`, `/`, `//`, `mod`, `min`, `max`;
+  unary `+`, `-`, `abs`, `sqrt`, `floor`, `ceiling`, `round`, `sign`.
+- **`=:=` / `=\=`** (`math.js`). Both sides evaluated as arithmetic
+  expressions, then compared with `===`. Distinct from unification
+  (`=` / `eq`) — `X =:= 3 + 4` evaluates RHS arithmetically; `X = 3 + 4`
+  unifies `X` with the compound term `3 + 4`. Removed the previous
+  `'=:='`→`'eq'` and `'=\\='`→`'notEq'` GOAL_ALIASES entries (which
+  silently failed for compound expressions).
+
+### `Wild()` → fresh `variable()` lowering
+
+`lower.js` now lowers `Wild()` to `variable()` per occurrence (a fresh
+deep6 Variable each time), matching standard Prolog's
+fresh-per-occurrence `_` semantics. Bench-neutral on all three
+existing benches. The previous "yopl `_` ≠ Prolog `_`" gap is closed —
+encodings can use `_` as a fresh anonymous variable rather than naming
+every slot. See `tests/test-zebra.js` for the simplification this
+unlocked (50+ named workarounds → bare `_`).
+
+### Solver bug — backtracking lost variable bindings
+
+Two-commit fix (`fcdd545` v1, `235022c` v2 — "bugfix of bugfix"). A
+pre-existing bug in `prove`: `goals.terms[goals.index++]` permanently
+advanced `index`; on backtracking-then-rematch the outer `goals`
+walked up via `.next` to a stale (downstream-advanced) index, silently
+skipping body goals that should have been re-processed under the new
+bindings. Surfaced via the zebra-puzzle dogfood; latent because the
+existing 450-test suite didn't exercise the specific pattern.
+
+Fix v2 stamps `restoreParent` onto each new sub-goals at match time;
+the walk-up loop propagates the reset up the `.next` chain every time
+it climbs from child to parent. Regression test
+`tests/test-solve-backtrack.js` covers all four solvers (8
+assertions). Tests grew 450 → 461 with the regression test +
+`test-zebra.js` added.
+
+### EnvMap end-to-end swap
+
+Bumped `deep6 ^1.3.0` → `^1.3.1` (1.3.1 fixed `instanceof Env`
+narrowing in `assemble` / `clone` / `deref` that had been silently
+dropping `EnvMap`); swapped `new Env()` → `new EnvMap()` in
+`src/solve.js` and the three driver files. **Bench results**
+(paired against the pre-swap baseline): 3-5× speedup across
+`bench-proof-loop.js` and `bench-drivers.js`; 6× on
+`bench-inline-goals.js` (after the cycle TDZ fix below).
+
+### ESM cycle TDZ fix
+
+`bench-inline-goals.js` failed to load with `Cannot access
+'lowerRules' before initialization` because its entry point pulled
+`math.js` first, triggering the
+`math.js → lower.js → system.js → lower.js` cycle from a position
+that left `system.js`'s body needing `lowerRules` at module-eval
+time. Fix: extracted `call`, `cut`, `fail`, `halt` (the runtime
+primitives `lower.js` actually needs from `system.js`) into a leaf
+module `src/rules/system-runtime.{js,d.ts}` that depends only on
+`deep6/env.js`. Repointed `lower.js`'s import. `system.js` re-exports
+the four primitives so the public API surface is preserved.
+
+### Parity bench (`bench/bench-parity.js`)
+
+Encodes `member/2` and `append/3` four ways (hand-written, codegen,
+clause, prolog) and runs the same workloads through each via the
+same `solve` driver. Two assertions:
+
+- **`_clause` ≈ `_prolog`** within bench noise — IR equivalence made
+  tactile at the runtime layer (the IR-level dogfood already asserts
+  it at parse time).
+- **`_codegen` ≈ `_hand`** for wildcard-free rules (`append10`).
+  Direct evidence that an IR→JS codegen lowering would close the
+  ~13–28% compiler-overhead gap on member workloads. The residual on
+  member is the wildcard-allocation difference (hand-written omits
+  the `value` property; the current `lower.js` always emits a fresh
+  `variable()`) — recoverable via a "smart codegen" that detects
+  value-position wildcards.
+
+The bench's job is to detect _new_ gaps opening up, not to celebrate
+the existing compiler-overhead floor.
+
+### Classic Prolog test programs
+
+Six new test files spanning the canonical shapes — Hanoi (Lucas 1883,
+recursion + move list); Wolf/Goat/Cabbage (Alcuin ~800 AD, state-space
+search); naïve quicksort (Hoare 1961 algorithm); Knight's Tour
+(al-Adli 9th c. — partial naïve + full Warnsdorff with cut-and-commit,
+24 deterministic calls / ~13 ms for full 5×5); N-queens (Bezzel 1848,
+4 / 6 / 8 boards); 4×4 mini-Sudoku (unique- and two-solution puzzles).
+All public-domain provenance documented in test headers; encodings
+original. Tests grew 461 → 535 (+74 assertions, +7 files).
+
+The Knight's Tour with Warnsdorff demonstrates the heuristic-driven
+search pattern: inline-JS goal walks the visited cons-list, computes
+onward-degree per candidate, returns a sorted cons-list of pair
+compounds; Prolog commits with `Sorted = [pair(X2, Y2) | _], !`.
+Generalizable to any best-first search.
+
+### Tests
+
+Tests grew 258 → 666 across iter-2 (+408): parse primitives, Pratt,
+parseClause, parseProgram, polymorphic-tag, body operators,
+disjunction, if-then-else, IR equivalence, source maps, public-export
+resolution, prologFile loading, classic-puzzle suite, regression
+coverage for the solver bug, plus the EnvMap swap stayed green
+through it all.
+
 ## 1.3.0 — 2026-05-09
 
 **Rule compiler and JS-native bridge library.** The largest feature release
