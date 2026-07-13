@@ -313,8 +313,6 @@ const rules = {
   ...systemRules,
   ...compRules,
   ...mathRules,
-  myRule: () => [
-    /* … */
-  ]
+  myRule: () => [/* … */]
 };
 ```

@@ -71,21 +71,26 @@ Inline JS goals (`${({X, Y}) => env => ...}`) receive their parameter binding th
 
 ```js
 // Is the variable bound?
-X.isBound(env)
+X.isBound(env);
 
 // Get its bound value (deref through any chained bindings)
-X.get(env)
+X.get(env);
 
 // Runtime check on an arbitrary term (after a get, for example)
-isVariable(x)
+isVariable(x);
 ```
 
 Pattern: forward-mode predicates verify their inputs are bound, fail otherwise.
 
 ```js
-rule('isArray', 1)(clause`(X) :- ${({X}) => env =>
-  X.isBound(env) && Array.isArray(X.get(env))
-}`)
+rule(
+  'isArray',
+  1
+)(
+  clause`(X) :- ${({X}) =>
+    env =>
+      X.isBound(env) && Array.isArray(X.get(env))}`
+);
 ```
 
 (`src/rules/native.js`.)
@@ -124,7 +129,7 @@ import {_} from 'deep6/env.js';
 import {open, soft} from 'deep6/unify.js';
 ```
 
-`_` is the **wildcard sentinel** — it unifies with anything and is never bound. yopl re-exports it from `yopl/compile` so IR construction can splice it without an extra import. Each `_` in compiled source lowers to a **fresh** `variable()` (since 2026-05-10) — matching ISO Prolog "anonymous variable" semantics, where two `_` in the same clause are *not* the same variable.
+`_` is the **wildcard sentinel** — it unifies with anything and is never bound. yopl re-exports it from `yopl/compile` so IR construction can splice it without an extra import. Each `_` in compiled source lowers to a **fresh** `variable()` (since 2026-05-10) — matching ISO Prolog "anonymous variable" semantics, where two `_` in the same clause are _not_ the same variable.
 
 `open({tag: 'a'})` wraps a value to lock subset-matching regardless of `env.options.openObjects`. Useful when the surrounding env has open-objects off but a specific term needs it on (e.g., a meta-predicate that intentionally accepts objects with extra fields).
 
@@ -151,22 +156,22 @@ For partial inspection inside an inline goal, `V.get(env)` returns the immediate
 These are the ones yopl's own development hit; flagged so you can avoid them:
 
 - **Mutating `env.options` without saving/restoring.** A predicate that flips `openObjects` and doesn't restore breaks every later unify on the same branch. yopl's `unifyOpts` predicate in `src/rules/system.js` is the template — clone `env.options`, set the override, run the unify, restore the original. The `env`'s frame stack doesn't capture `options`.
-- **Returning `env` from an inline goal instead of `true`.** The proof loop treats the return value as a control signal — truthy = succeed, `false` = fail, `null` = succeed-but-no-new-goals. Returning `env` is truthy, so it works *most* of the time, but the loop's discriminator on `newGoals` (whether to push sub-goals onto the stack) gets confused. Return `true` for "this inline goal succeeded, continue with the next body goal."
-- **Calling `unify` outside an `env.push()` / `env.pop()` frame.** Bindings leak into the outer frame and survive past the predicate's failure. Only happens in user-authored predicates — the proof loop frames its own `unify` calls. If you're writing an inline goal that calls `unify` directly (as `arrayList` does), the proof loop has already framed *you* — return truthy/falsy, don't push/pop yourself.
+- **Returning `env` from an inline goal instead of `true`.** The proof loop treats the return value as a control signal — truthy = succeed, `false` = fail, `null` = succeed-but-no-new-goals. Returning `env` is truthy, so it works _most_ of the time, but the loop's discriminator on `newGoals` (whether to push sub-goals onto the stack) gets confused. Return `true` for "this inline goal succeeded, continue with the next body goal."
+- **Calling `unify` outside an `env.push()` / `env.pop()` frame.** Bindings leak into the outer frame and survive past the predicate's failure. Only happens in user-authored predicates — the proof loop frames its own `unify` calls. If you're writing an inline goal that calls `unify` directly (as `arrayList` does), the proof loop has already framed _you_ — return truthy/falsy, don't push/pop yourself.
 - **`isVariable(x)` vs `x.isBound(env)`.** `isVariable(x)` checks the type of `x`; `x.isBound(env)` checks whether a specific Variable has a binding in this env. Two different questions — use the right one. Walking a cons list typically needs `isVariable(cell)` (is this slot a hole?) followed by `cell.isBound(env)` (is the hole filled?).
 - **Forgetting that unification can succeed without binding anything.** `unify(3, 3, env)` returns truthy and changes nothing in env. Predicates that "post-check" by reading `env` need to assemble the actual term, not check `.isBound` of an input.
 
 ## Where these patterns appear in yopl
 
-| Pattern                          | Files                                                                                |
-| -------------------------------- | ------------------------------------------------------------------------------------ |
-| Env lifecycle (push/pop loop)    | `src/solve.js`, `src/solvers/{async,asyncGen,gen}.js`                                |
-| Variable creation under recursion| `generateVariables` in all four solvers                                              |
-| Variable inspection inline       | `src/rules/{system,comp,math,bits,logic,native}.js`                                  |
-| Unify entry from inline goal     | `src/rules/native.js` (`arrayList`, `arrayGet`, `arraySet`, `arrayLength`, etc.)     |
-| `_` wildcard in IR               | Re-exported by `src/compile/ir.js`; lowered in `src/compile/lower.js`                |
-| `open` / `soft` wrappers         | Re-exported by `src/compile/ir.js`; preserved by the Lit-walker in `lower.js`        |
-| Result extraction                | Consumer code in `tests/*.js` and the [solve](solve) wiki page examples              |
+| Pattern                           | Files                                                                            |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| Env lifecycle (push/pop loop)     | `src/solve.js`, `src/solvers/{async,asyncGen,gen}.js`                            |
+| Variable creation under recursion | `generateVariables` in all four solvers                                          |
+| Variable inspection inline        | `src/rules/{system,comp,math,bits,logic,native}.js`                              |
+| Unify entry from inline goal      | `src/rules/native.js` (`arrayList`, `arrayGet`, `arraySet`, `arrayLength`, etc.) |
+| `_` wildcard in IR                | Re-exported by `src/compile/ir.js`; lowered in `src/compile/lower.js`            |
+| `open` / `soft` wrappers          | Re-exported by `src/compile/ir.js`; preserved by the Lit-walker in `lower.js`    |
+| Result extraction                 | Consumer code in `tests/*.js` and the [solve](solve) wiki page examples          |
 
 ## See also
 

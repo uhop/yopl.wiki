@@ -62,14 +62,14 @@ These are research-tier; don't budget on them. Encoding-side wins are the load-b
 
 The four solvers (`solve`, `solvers-gen`, `solvers-async`, `solvers-asyncGen`) share one proof engine — they differ only in how they deliver solutions and whether they can `await`. For feasibility purposes, the relevant distinction is:
 
-| You want                                  | Use                          |
-| ----------------------------------------- | ---------------------------- |
-| Every solution (enumeration)              | `solve(...)` with callback   |
-| Side-effect on every solution             | `solve(...)` with callback   |
-| The first solution and properties of it   | `gen(...).next()`            |
-| Lazy enumeration with early `break`       | `gen(...)` in `for...of`     |
-| Composition with iterator utilities       | `gen(...)`                   |
-| Async result handler / `await` per result | `solversAsync*`              |
+| You want                                  | Use                        |
+| ----------------------------------------- | -------------------------- |
+| Every solution (enumeration)              | `solve(...)` with callback |
+| Side-effect on every solution             | `solve(...)` with callback |
+| The first solution and properties of it   | `gen(...).next()`          |
+| Lazy enumeration with early `break`       | `gen(...)` in `for...of`   |
+| Composition with iterator utilities       | `gen(...)`                 |
+| Async result handler / `await` per result | `solversAsync*`            |
 
 `solve` has no early-exit mechanism — the user callback's return value is ignored (the wrapper hard-codes `false` to force backtracking). If your test code reads `if (!result) { result = ...; }` and then asserts on `result`, you've written an enumerate-all where you meant first-solution. Switch to `gen(...).next()`.
 

@@ -17,13 +17,11 @@ bench surfaces the codegen opportunity.
 ### Strict-Prolog tagged-template parser
 
 - **`prolog\`...\``** (`yopl/compile/prolog`) — multi-clause program
-  parser. Returns the lowered runtime `Rules` dict by default with the
-  parsed IR attached under `Symbol.for('yopl.ir')`; pass `{lower: false}`
-  via the configurator to get the IR dict directly. Three call shapes
-  (tag form, function form, configurator) lifted from `dollar-shell`'s
-  `bqSpawn` polymorphic-tag pattern.
-- **`prologClause\`...\``** — single-clause variant; trailing `.`
-  optional. Returns `{name, head, body, helpers?}` where `name` is the
+parser. Returns the lowered runtime `Rules`dict by default with the
+parsed IR attached under`Symbol.for('yopl.ir')`; pass `{lower: false}`via the configurator to get the IR dict directly. Three call shapes
+(tag form, function form, configurator) lifted from`dollar-shell`'s
+`bqSpawn` polymorphic-tag pattern.
+- **`prologClause\`...\``** — single-clause variant; trailing `.`optional. Returns`{name, head, body, helpers?}`where`name` is the
   head functor.
 - **Body operators.** `,` (conjunction at 1000), `;` (disjunction at
   1100, mints `$or_<N>` helper rules), `->` (if-then at 1050, mints
