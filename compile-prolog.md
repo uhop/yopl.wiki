@@ -135,7 +135,7 @@ own subpath so browser bundles without filesystem access don't pull
 in `node:fs`.
 
 ```js
-import {prologFile, prologFileAsync} from 'yopl/compile/prolog/file';
+import {prologFile, prologFileAsync} from 'yopl/compile/prolog/file.js';
 
 const rules = prologFile(new URL('./family.pl', import.meta.url));
 

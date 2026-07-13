@@ -149,7 +149,7 @@ Same as `dateComponents` but uses `getUTCFullYear` / `getUTCMonth` / … and `Da
 The component bag is partial — only the fields you care about. Combined with the [`Lit`-walker](compile-overview), partial-bag pattern matching is declarative:
 
 ```js
-import {rule, clause} from 'yopl/compile/clause';
+import {rule, clause} from 'yopl/compile/clause.js';
 import {Lit, Var, lowerRules} from 'yopl/compile';
 
 const myRules = lowerRules([rule('extractYear', 2)(clause`(D, Y) :- dateComponentsUTC(D, ${Lit({year: Var('Y')})})`)]);

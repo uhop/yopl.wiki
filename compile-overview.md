@@ -20,12 +20,12 @@ The full design (IR shapes, lowering decisions, the `Lit`-walker, validation) is
 
 ## Public subpaths
 
-| Import path                | Exports                                                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `yopl/compile`             | IR constructors + `lowerRule` / `lowerRules` + `validate` / `validateOrThrow` + `IR` symbol + deep6 re-exports.   |
-| `yopl/compile/clause`      | Per-clause tagged-template DSL: `rule(name, arity)(clause\`...\`, ...)`.                                          |
-| `yopl/compile/prolog`      | Strict-Prolog tagged-template parsers: `prolog\`...\``, `prologClause\`...\``.                                    |
-| `yopl/compile/prolog/file` | Filesystem-backed loaders for `.pl` files: `prologFile`, `prologFileAsync`. (Node / Bun / Deno; needs `node:fs`.) |
+| Import path                   | Exports                                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `yopl/compile`                | IR constructors + `lowerRule` / `lowerRules` + `validate` / `validateOrThrow` + `IR` symbol + deep6 re-exports.   |
+| `yopl/compile/clause.js`      | Per-clause tagged-template DSL: `rule(name, arity)(clause\`...\`, ...)`.                                          |
+| `yopl/compile/prolog`         | Strict-Prolog tagged-template parsers: `prolog\`...\``, `prologClause\`...\``.                                    |
+| `yopl/compile/prolog/file.js` | Filesystem-backed loaders for `.pl` files: `prologFile`, `prologFileAsync`. (Node / Bun / Deno; needs `node:fs`.) |
 
 ## Quick start
 
@@ -33,7 +33,7 @@ The full design (IR shapes, lowering decisions, the `Lit`-walker, validation) is
 import solve from 'yopl';
 import {variable as v} from 'deep6/env.js';
 import assemble from 'deep6/traverse/assemble.js';
-import {rule, clause} from 'yopl/compile/clause';
+import {rule, clause} from 'yopl/compile/clause.js';
 import {lowerRules} from 'yopl/compile';
 
 const rules = lowerRules([rule('member', 2)(clause`(X, [X | _])`, clause`(X, [_ | T]) :- member(X, T)`)]);
@@ -127,7 +127,7 @@ The interpolation must span complete lexemes; tagged-template chunks are lexed i
 `Lit(value)` lowers per activation. The walker descends into plain objects and arrays inside the value, and recursively lowers any nested IR node (`Var`, `Wild`, `Cons`, `Compound`, `Lit`) with the activation's fresh logic Variables. So an object literal doubles as a pattern matcher and a constructor:
 
 ```js
-import {rule, clause} from 'yopl/compile/clause';
+import {rule, clause} from 'yopl/compile/clause.js';
 import {Lit, Var} from 'yopl/compile';
 
 // Match any object whose `age` field is X; bind X.

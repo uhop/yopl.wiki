@@ -1,0 +1,1698 @@
+{
+  "v": 1,
+  "site": {
+    "name": "yopl wiki",
+    "urlTemplate": "https://github.com/uhop/yopl/wiki/{page}",
+    "fragments": true
+  },
+  "docs": [
+    {
+      "id": 0,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "yopl",
+      "anchor": "yopl",
+      "text": "[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url] [npm-img]: https://img.shields.io/npm/v/yopl.svg [npm-url]: https://npmjs.org/package/yopl [node-ci-img]: https://github.com/uhop/yopl/actions/workflows/tests.yml/badge.svg [node-ci-url]: https://github.com/uhop/yopl/actions/workflows/tests.yml"
+    },
+    {
+      "id": 1,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Search",
+      "anchor": "search",
+      "text": "🔍 Search this wiki — ranked, deep-linked search via wiki-search; install the bookmarklet to search in place. Fallback: GitHub wiki search."
+    },
+    {
+      "id": 2,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "About",
+      "anchor": "about",
+      "text": "yopl is an ES6 mini-library that implements a Prolog-style logic solver in JavaScript. It provides: A small core solver with multiple driver styles (callback, generator, async callback, async generator). A built-in rule library: system helpers, comparisons, arithmetic, bitwise, boolean logic, and JS-native bridges (Array / Map / Set / Date). A rule compiler with two tagged-template front-ends — a per-clause DSL (clause\\...\\) and a strict-Prolog whole-program parser (prolog\\...\\) — write rules declaratively, catch arity drift at compile time. Unification powered by deep6 — yopl's only runtime dependency, itself a zero-dependency library."
+    },
+    {
+      "id": 3,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Installation",
+      "anchor": "installation",
+      "text": "npm install --save yopl"
+    },
+    {
+      "id": 4,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Quick start",
+      "anchor": "quick-start",
+      "text": "import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import solve from 'yopl'; const rules = { member: [(V, X) => [{args: [{value: V, next: X}, V]}], (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]] }; const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}}; const X = variable('X'); solve(rules, 'member', [list, X], env => { console.log('X =', assemble(X, env)); }); // X = 1 // X = 2 // X = 3"
+    },
+    {
+      "id": 5,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Guides",
+      "anchor": "guides",
+      "text": "compile-overview — the rule compiler IR + lowering + per-clause clause\\...\\ DSL. compile-prolog — strict-Prolog tagged-template parser (prolog\\...\\, prologClause\\...\\, prologFile). Writing rules — the older hand-written encoding (still supported, still useful for low-level work). Using deep6 — pattern catalog for custom predicates that call deep6 directly: Env lifecycle, variable inspection, unify entry, sentinels. Search feasibility — where naïve backtracking hits the wall (empirical limits on yopl 1.4.0) and how to mitigate."
+    },
+    {
+      "id": 6,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Module reference",
+      "anchor": "module-reference",
+      "text": "Module reference"
+    },
+    {
+      "id": 7,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Solvers",
+      "anchor": "solvers",
+      "text": "All four solvers share the same proof engine; they differ only in how they deliver solutions and whether they can await. Pick along two axes — sync vs async, push (callback) vs pull (generator): Push (callback) Pull (generator) --------- ------------------------------ ------------------------------------ Sync solve (main entry) solvers-gen Async solvers-async solvers-asyncGen Use an async solver when a goal predicate or your result handler must await. Use a generator solver when you want lazy enumeration, early termination via break, or to compose solutions through iterator utilities. Otherwise prefer solve — it has the lowest overhead. See solve for the full motivation and shared rule shape."
+    },
+    {
+      "id": 8,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Rule libraries",
+      "anchor": "rule-libraries",
+      "text": "rules-system — generic logic primitives: head, term, list, cut, call, not, eq, unifyOpts, true, fail, generic type predicates, higher-order (map, filter, foldl, …). rules-native — JS-native bridges: arrayList / arrayGet / arraySet / arrayLength, mapEntries / mapGet / mapHas, setItems / setHas, dateTimestamp / dateComponents / dateComponentsUTC, plus type tests isArray / isMap / isSet / isDate. rules-comp — comparisons: lt, le, gt, ge, nz. rules-math — arithmetic: add, sub, mul, div, neg (each reversible); is/2 arithmetic-expression evaluator; =:= / =\\= arithmetic comparison. rules-bits — bitwise: bitAnd, bitOr, bitXor, bitNot. rules-logic — boolean logic: logicalAnd, logicalOr, logicalXor, logicalNot."
+    },
+    {
+      "id": 9,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Compiler",
+      "anchor": "compiler",
+      "text": "compile-overview — IR, lowering, validation, the per-clause clause\\...\\DSL, and theLit-walker. compile-prolog — strict-Prolog tagged-template parsers (prolog\\...\\, prologClause\\...\\), filesystem loaders (prologFile, prologFileAsync), body operators, op directives, source-map opt-in."
+    },
+    {
+      "id": 10,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Release history",
+      "anchor": "release-history",
+      "text": "Release-notes — long-form per-release changelog with internal-change context."
+    },
+    {
+      "id": 11,
+      "page": "Home",
+      "title": "yopl",
+      "heading": "Background",
+      "anchor": "background",
+      "text": "yopl is the next generation of heya-unify, based on an unpublished project named yoctoProlog. It implements Prolog-like logic-programming primitives without a dedicated language; the goal is an embedded JavaScript-native unifier and solver for tricky logic algorithms. heya-unify was documented in a blog series: Unification for JS When to unify in JS heya-unify: custom unification heya-unify: incomplete objects heya-unify: back to JS"
+    },
+    {
+      "id": 12,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Release notes",
+      "anchor": "release-notes",
+      "text": "Long-form per-release changelog for yopl. The repo's README.md carries cliff-notes for users skimming GitHub; this page is the canonical history with internal-change context, motivation, and credits."
+    },
+    {
+      "id": 13,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.4.0 — 2026-05-10",
+      "anchor": "140--2026-05-10",
+      "text": "Strict-Prolog front-end and IR-level performance dogfood. Largest follow-up since the 1.3.0 compiler MVP: a complete Prolog program parser shares the IR with the per-clause DSL; the IR + lowering + validation surface is now exposed via clean public subpaths; per-clause source positions thread through to validator issues and runtime fns; a parity bench surfaces the codegen opportunity."
+    },
+    {
+      "id": 14,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Strict-Prolog tagged-template parser",
+      "anchor": "strict-prolog-tagged-template-parser",
+      "text": "prolog\\...\\ (yopl/compile/prolog) — multi-clause program parser. Returns the lowered runtime Rulesdict by default with the parsed IR attached underSymbol.for('yopl.ir'); pass {lower: false}via the configurator to get the IR dict directly. Three call shapes (tag form, function form, configurator) lifted fromdollar-shell's bqSpawn polymorphic-tag pattern. prologClause\\...\\ — single-clause variant; trailing .optional. Returns{name, head, body, helpers?}wherename is the head functor. Body operators. , (conjunction at 1000), ; (disjunction at 1100, mints $or helper rules), -> (if-then at 1050, mints $ite helpers), \\+ (negation at 900, desugars to Call('not', [G])). Cut inside ; / -> branches scopes opaquely to the helper — transparent cut deferred until a real use case appears. Goal aliases. Symbolic operators in body position auto-alias to yopl runtime predicates: =→eq, \\=→notEq, ==→eq, \\==→notEq, →gt, = =→ge. Applied at goalize time, not the op table — so foo(X = Y) in arg position emits Compound('=', ...) while top-level X = Y in body emits Call('eq', ...). op/3 and op/4 directives. ISO :- op(P, T, N). (3-arg) and yopl-canonical :- op(P, T, N, Pred). (4-arg with target alias). Per-invocation parser scope — directives mutate a clone of the input table, never the caller's. Bare lowercase atoms in arg position parse as Lit(name) (string-atom literals), matching yopl's runtime convention. The per-clause clause\\...\\ DSL still rejects bare atoms. All five built-in rule modules ported (system, comp, math, bits, logic) — the existing 535-test suite now exercises both front-ends through the same rules exports. IR-equivalence dogfood (tests/test-prolog-dogfood.js) — for a representative sample of patterns, parses each rule both ways and deep-equals the IR (Js.factory compared by ===). Makes the \"iter-2 IR ≡ iter-1 IR\" design promise tactile."
+    },
+    {
+      "id": 15,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "prologFile / prologFileAsync",
+      "anchor": "prologfile--prologfileasync",
+      "text": "Filesystem-backed convenience loaders at yopl/compile/prolog/file.js: import {prologFile, prologFileAsync} from 'yopl/compile/prolog/file.js'; const rules = prologFile(new URL('./family.pl', import.meta.url)); const [a, b] = await Promise.all([prologFileAsync(urlA), prologFileAsync(urlB)]); Both wrap node:fs readFileSync / fs/promises.readFile. Lives in its own subpath so browser bundles without filesystem access don't pull in node:fs. Works in Node, Bun, and Deno (Deno via its Node-compat layer; same module loads unmodified in all three). When sourceMap: true is passed, file defaults to the URL/path."
+    },
+    {
+      "id": 16,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Public IR exposure",
+      "anchor": "public-ir-exposure",
+      "text": "Three explicit subpath exports replace the older yopl/compile/ .js deep imports (which still resolve via the wildcard fallback): Subpath Surface ----------------------------- ------------------------------------------------------------------------------------------------------------------------------------------- yopl/compile IR constructors + lowerRule / lowerRules + validate / validateOrThrow + the IR symbol + open / soft / / any from deep6. yopl/compile/clause.js Per-clause DSL: rule, clause. yopl/compile/prolog Strict-Prolog tags: prolog, prologClause. yopl/compile/prolog/file.js prologFile, prologFileAsync. Full TypeScript typings for each. Backfilled the IR symbol export in yopl/compile/ir.d.ts (was emitted at runtime but missing from the typings)."
+    },
+    {
+      "id": 17,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Source-map support (opt-in)",
+      "anchor": "source-map-support-opt-in",
+      "text": "Clause IR carries an optional source: {file?, line, col} field. The lexer always tracks positions (transient memory, GC'd after parse); attaching the metadata to clauses is opt-in via the prolog / prologClause configurator's sourceMap: true flag — defaults to false so production deployments skip the per-clause cost (50 bytes / clause permanent memory; 280 KB on a 5000-clause program). When on: Both front-ends populate Clause.source from the lexer's position tracker. The file configurator option (silently ignored when sourceMap is off) populates source.file. prologFile / prologFileAsync default file to the URL. lowerClause attaches source to the runtime fn as a non-enumerable property — error reporters can introspect it without disturbing JSON serialization of the rules dict. validate includes source on per-clause Issue objects and appends a [file:line:col] suffix to the issue's message. The per-clause clause\\...\\ DSL keeps source always-on (each tag is one clause; cost is negligible)."
+    },
+    {
+      "id": 18,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Arithmetic predicates",
+      "anchor": "arithmetic-predicates",
+      "text": "is/2 (math.js). evalExpr(term, env) recursively walks the RHS term tree, dispatching compound nodes to ARITHBINARY / ARITHUNARY lookup tables. Throws on insufficiently-instantiated subterms (matches ISO Prolog's instantiationerror). Op-table additions: is (700 xfx), mod (400 yfx), // (400 yfx). Ops covered: binary +, -, , /, //, mod, min, max; unary +, -, abs, sqrt, floor, ceiling, round, sign. =:= / =\\= (math.js). Both sides evaluated as arithmetic expressions, then compared with ===. Distinct from unification (= / eq) — X =:= 3 + 4 evaluates RHS arithmetically; X = 3 + 4 unifies X with the compound term 3 + 4. Removed the previous '=:='→'eq' and '=\\\\='→'notEq' GOALALIASES entries (which silently failed for compound expressions)."
+    },
+    {
+      "id": 19,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Wild() → fresh variable() lowering",
+      "anchor": "wild--fresh-variable-lowering",
+      "text": "lower.js now lowers Wild() to variable() per occurrence (a fresh deep6 Variable each time), matching standard Prolog's fresh-per-occurrence semantics. Bench-neutral on all three existing benches. The previous \"yopl ≠ Prolog \" gap is closed — encodings can use as a fresh anonymous variable rather than naming every slot. See tests/test-zebra.js for the simplification this unlocked (50+ named workarounds → bare )."
+    },
+    {
+      "id": 20,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Solver bug — backtracking lost variable bindings",
+      "anchor": "solver-bug--backtracking-lost-variable-bindings",
+      "text": "Two-commit fix (fcdd545 v1, 235022c v2 — \"bugfix of bugfix\"). A pre-existing bug in prove: goals.terms[goals.index++] permanently advanced index; on backtracking-then-rematch the outer goals walked up via .next to a stale (downstream-advanced) index, silently skipping body goals that should have been re-processed under the new bindings. Surfaced via the zebra-puzzle dogfood; latent because the existing 450-test suite didn't exercise the specific pattern. Fix v2 stamps restoreParent onto each new sub-goals at match time; the walk-up loop propagates the reset up the .next chain every time it climbs from child to parent. Regression test tests/test-solve-backtrack.js covers all four solvers (8 assertions). Tests grew 450 → 461 with the regression test + test-zebra.js added."
+    },
+    {
+      "id": 21,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "EnvMap end-to-end swap",
+      "anchor": "envmap-end-to-end-swap",
+      "text": "Bumped deep6 ^1.3.0 → ^1.3.1 (1.3.1 fixed instanceof Env narrowing in assemble / clone / deref that had been silently dropping EnvMap); swapped new Env() → new EnvMap() in src/solve.js and the three driver files. Bench results (paired against the pre-swap baseline): 3-5× speedup across bench-proof-loop.js and bench-drivers.js; 6× on bench-inline-goals.js (after the cycle TDZ fix below)."
+    },
+    {
+      "id": 22,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "ESM cycle TDZ fix",
+      "anchor": "esm-cycle-tdz-fix",
+      "text": "bench-inline-goals.js failed to load with Cannot access 'lowerRules' before initialization because its entry point pulled math.js first, triggering the math.js → lower.js → system.js → lower.js cycle from a position that left system.js's body needing lowerRules at module-eval time. Fix: extracted call, cut, fail, halt (the runtime primitives lower.js actually needs from system.js) into a leaf module src/rules/system-runtime.{js,d.ts} that depends only on deep6/env.js. Repointed lower.js's import. system.js re-exports the four primitives so the public API surface is preserved."
+    },
+    {
+      "id": 23,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Parity bench (bench/bench-parity.js)",
+      "anchor": "parity-bench-benchbench-parityjs",
+      "text": "Encodes member/2 and append/3 four ways (hand-written, codegen, clause, prolog) and runs the same workloads through each via the same solve driver. Two assertions: clause ≈ prolog within bench noise — IR equivalence made tactile at the runtime layer (the IR-level dogfood already asserts it at parse time). codegen ≈ hand for wildcard-free rules (append10). Direct evidence that an IR→JS codegen lowering would close the 13–28% compiler-overhead gap on member workloads. The residual on member is the wildcard-allocation difference (hand-written omits the value property; the current lower.js always emits a fresh variable()) — recoverable via a \"smart codegen\" that detects value-position wildcards. The bench's job is to detect new gaps opening up, not to celebrate the existing compiler-overhead floor."
+    },
+    {
+      "id": 24,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Classic Prolog test programs",
+      "anchor": "classic-prolog-test-programs",
+      "text": "Six new test files spanning the canonical shapes — Hanoi (Lucas 1883, recursion + move list); Wolf/Goat/Cabbage (Alcuin 800 AD, state-space search); naïve quicksort (Hoare 1961 algorithm); Knight's Tour (al-Adli 9th c. — partial naïve + full Warnsdorff with cut-and-commit, 24 deterministic calls / 13 ms for full 5×5); N-queens (Bezzel 1848, 4 / 6 / 8 boards); 4×4 mini-Sudoku (unique- and two-solution puzzles). All public-domain provenance documented in test headers; encodings original. Tests grew 461 → 535 (+74 assertions, +7 files). The Knight's Tour with Warnsdorff demonstrates the heuristic-driven search pattern: inline-JS goal walks the visited cons-list, computes onward-degree per candidate, returns a sorted cons-list of pair compounds; Prolog commits with Sorted = [pair(X2, Y2) | ], !. Generalizable to any best-first search."
+    },
+    {
+      "id": 25,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Tests",
+      "anchor": "tests",
+      "text": "Tests grew 258 → 666 across iter-2 (+408): parse primitives, Pratt, parseClause, parseProgram, polymorphic-tag, body operators, disjunction, if-then-else, IR equivalence, source maps, public-export resolution, prologFile loading, classic-puzzle suite, regression coverage for the solver bug, plus the EnvMap swap stayed green through it all."
+    },
+    {
+      "id": 26,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.3.0 — 2026-05-09",
+      "anchor": "130--2026-05-09",
+      "text": "Rule compiler and JS-native bridge library. The largest feature release since the 1.2.0 ESM repackage. Rules can now be written declaratively via a tagged-template DSL; the IR is reusable across front-ends; a new predicate library bridges yopl unification to plain JS objects, arrays, Map, Set, and Date. Rule compiler (src/compile/). Pure-data IR with 5 Term kinds (var, wildcard, literal, cons, compound) and 4 Goal kinds (call, cut, fail, js), plus Clause and Rule. Lowering is the only place that knows the runtime rule shape; front-ends emit IR. Per-clause front-end (compile/clause.js). Tagged-template DSL: rule('member', 2)(clause(X, [X | ]), clause(X, [ | T]) :- member(X, T)); Uppercase identifiers are logic Variables; is the wildcard; [X | T] is cons-list sugar; ${...} interpolates IR or auto-wraps primitives / functions. Validator (compile/validate.js) catches arity-mismatch, call-arity-mismatch, undeclared-var, duplicate-rule, and (opt-in) unresolved-rule. All five existing rule modules (system, comp, math, bits, logic) are dogfooded through the compiler. Lit-walker. Lit(value) lowers per activation, descending into plain objects and arrays and substituting nested IR nodes (Var, Wild, Cons, Compound, Lit) with the activation's fresh logic Variables. So Lit({age: Var('A')}) doubles as a pattern matcher and a constructor. Maps, Sets, Dates, and Wrap-wrapped values pass through verbatim. IR detection is gated on the closed IRKINDS set so user objects with a domain kind field aren't misread. unifyOpts/3 (in system.js). unifyOpts(X, Y, Opts) runs deep6's unification with a per-call options bag ({openObjects, openArrays, openMaps, openSets, circular, loose, ignoreFunctions, signedZero, symbols}). The env's baseline options is restored before the goal returns. From clause source, pass options as ${Lit({openArrays: true})}. yopl/rules/native.js — JS-native bridge predicates split out from system.js so the latter stays focused on generic logic-programming. Type tests — isArray, isMap, isSet, isDate. (isArray moved out of system.js to live with its siblings.) Array — arrayList(A, L) (bidir array ↔ cons list), arrayGet(A, I, X) (forward indexed lookup), arraySet(A, I, X, A2) (immutable single-index override; in-bounds replace or append-at-end), arrayLength(A, N). Map — mapEntries(M, Es) (bidir; both-bound case is order-independent), mapGet(M, K, V), mapHas(M, K). Set — setItems(S, Items) (bidir), setHas(S, X). Date — dateTimestamp(D, Ms) (bidir; TZ-agnostic), dateComponents(D, C) and dateComponentsUTC(D, C) (bidir; component bag {year, month, day, hour, minute, second, ms}, month 0-based; pairs cleanly with the Lit-walker for partial-bag pattern matching). bitOr reverse-mode identities. bitOr(0, Y, Z) and bitOr(X, 0, Z) now answer Z = Y / Z = X respectively via (0, Y, Y) and (X, 0, X) fact clauses, mirroring the existing bitXor identity-fact pattern. forwardTernary cuts only on the modes it actually resolves (verify-all-3 + forward) so identity facts can fire on under-specified reverse queries without duplicating forward solutions. IR re-exports. yopl/compile/ir.js re-exports open, soft, and (also as any) from deep6 for fine-grained per-value match control: Lit(open({tag: 'a'})) locks subset matching regardless of env options; Lit(soft({...})) extends both sides. Var() mints anonymous Variables. Var() (no name argument) returns {kind: 'var', name: Symbol()} — useful for IR fragments built in JS code that need a guaranteed-unique identity. Mirrors deep6's variable() idiom. Bench scaffold (bench/). Top-level bench-{proof-loop,drivers, inline-goals}.js scripts using nano-benchmark as a dev dep. Run via npm run bench (one-shot) or npm run bench:watch. Regex-based clause tokenizer modelled on stream-json's sticky- regex lexing — the V8 RegExp engine eats whole lexemes in native code rather than the JS interpreter walking char-by-char. Functionally equivalent to the previous lexer; faster on the multi-KB inputs the upcoming Prolog front-end will need. Design docs. New dev-docs/compiler-ir.md (IR design, decisions, Lit-walker, unifyOpts/3, practical patterns) and dev-docs/native-objects.md (Array / Map / Set / Date roadmap, what's shipped vs postponed). Junk audit. Removed AUTHORS (single-line duplicate of package.json#author) and CODEBASE.md (redundant with ARCHITECTURE.md). Test count grew from 152 → 258 across the IR / lower / validate / clause front-end / native bridges / Lit-walker. npm test is green; npm run ts-check clean; npm run lint clean; bench/bench-proof-loop.js runs in the same ballpark as the pre-compiler hand-written rules."
+    },
+    {
+      "id": 27,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "1.2.0 — 2026-04-06",
+      "anchor": "120--2026-04-06",
+      "text": "ESM-only repackage and test/docs overhaul, the largest release since the extraction of deep6 at 1.1.0. CommonJS build removed. yopl ships as pure ESM. CJS consumers can use Node's built-in dynamic import(); a smoke-test demonstrating the interop pattern lives at tests/test-cjs.cjs and runs via node tests/test-cjs.cjs. TypeScript typings added. Hand-written .d.ts sidecars for every source module. npm run ts-check runs tsc --noEmit against the typings plus a dedicated TypeScript surface test (tests/test-types.ts). Tests restructured. Per-driver test files (test-{solve,gen,async,asyncGen}.js) split out of a monolithic suite, plus dedicated test-system.js and test-rules.js for the predicate libraries. Run with npm test. Simplified list creation. Helper exports — head, term, list, listHead, rest — replace the inlined object-literal patterns common in older yopl rule definitions. The wiki's Writing rules page documents the new shapes. Bug fixes and perf improvements in the proof loop and the rule libraries. Expanded docs. ARCHITECTURE.md, llms.txt, llms-full.txt, AGENTS.md, plus per-module wiki pages (solve, solvers-gen, solvers-async, solvers-asyncGen, rules-system, rules-comp, rules-math, rules-bits, rules-logic)."
+    },
+    {
+      "id": 28,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Earlier releases",
+      "anchor": "earlier-releases",
+      "text": "Cliff-notes preserved verbatim from README.md for releases that predate this long-form page: 1.1.4 — updated dependencies. 1.1.3 — updated dependencies. 1.1.2 — updated dependencies. 1.1.1 — updated dependencies. 1.1.0 — deep6 was extracted from this package and is now a dependency. 1.0.1 — added the exports statement. 1.0.0 — first 1.0 release."
+    },
+    {
+      "id": 29,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "Search feasibility",
+      "anchor": "search-feasibility",
+      "text": "yopl is a generic Prolog-style backtracking solver. It will faithfully explore every branch of whatever search tree your rules describe. That is also the trap. Naïve encodings of combinatorial problems produce trees with O(N!) or O(branching^depth) leaf counts; per-call overhead in the proof loop (frame allocation + env push/pop + deep6 unification) makes exhausting those trees infeasible above modest N. This page documents the empirical wall on yopl 1.4.0, where it lands for typical workloads, and the two classes of fix."
+    },
+    {
+      "id": 30,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "When the naïve encoding is fine",
+      "anchor": "when-the-naïve-encoding-is-fine",
+      "text": "If your search tree has effective branching < 4 and depth < 12, or if you only need the first solution and the encoding finds one quickly, naïve depth-first backtracking is what yopl is built for. The classic puzzle suite shipped in 1.4.0 (tests/test-hanoi.js, test-wgc.js, test-qsort.js, test-zebra.js) all complete in milliseconds with no heuristic tuning. Sub-100ms ballpark on 2026-era hardware: Tower of Hanoi, 5 disks (31 moves enumerated): < 10 ms. Wolf/Goat/Cabbage (8-state space, BFS-equivalent depth 7): < 50 ms. Naïve quicksort of 12 elements: < 30 ms. Zebra puzzle (Einstein's-riddle variant, 15 constraints, unique solution): 1 s — the second-solution check (asserting uniqueness) is what costs. These are the encodings yopl handles fluently. The pattern is: explicit state, modest branching, a solution exists at moderate depth."
+    },
+    {
+      "id": 31,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "When you hit the wall",
+      "anchor": "when-you-hit-the-wall",
+      "text": "Two cases empirically exceeded reasonable time budgets:"
+    },
+    {
+      "id": 32,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "Full 5×5 Knight's Tour from corner — > 6 min naïve, 13 ms with heuristic",
+      "anchor": "full-55-knights-tour-from-corner---6-min-naïve-13-ms-with-heuristic",
+      "text": "tour(X0, Y0, N, Path) written as plain move/3 + visited-cell list + length-N check: explored more than 6 minutes without termination. The branching factor (up to 8 knight moves per cell, minus visited) and depth 25 produced a search tree that's nominally bounded but practically infinite at yopl's per-call cost. Fix: Warnsdorff's heuristic (Warnsdorff 1823) + Pohl-style tie-break (prefer larger Manhattan distance to center) + cut-and-commit. The inline-JS goal walks the visited cons-list, computes onward-degree per candidate, returns a sorted cons-list of pair compounds; the clause body commits with Sorted = [pair(X2, Y2) | ], !. Result: 24 deterministic calls, 13 ms for the full 5×5 open tour. See tests/test-knight.js::tourw/3."
+    },
+    {
+      "id": 33,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "4×4 Sudoku enumerate-all-288 — > 120s naïve, fast with clues",
+      "anchor": "44-sudoku-enumerate-all-288---120s-naïve-fast-with-clues",
+      "text": "Clue-laden mini-Sudoku puzzles (7+ clue cells) finish in tens of milliseconds because the clues prune most of the tree before search starts. But the blank-grid enumerate-all-288 problem — find every valid 4×4 Sudoku — generates 4¹⁶ ≈ 4 billion candidate grids before the row/column/box alldistinct constraints prune. Naïve fillrow + distinct exceeded the test-suite's 120s budget; that test was dropped from tests/test-sudoku.js. The constraint isn't \"Sudoku is hard\"; it's \"fill-then-test is exponentially wasteful.\" Interleaving member-with-all-distinct (constraint-and-generate) brings the same encoding back under budget — see the next section."
+    },
+    {
+      "id": 34,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "Mitigation 1 — encoding-side",
+      "anchor": "mitigation-1--encoding-side",
+      "text": "If your problem has structure you can exploit, the encoding is where you fix it. yopl is a low-overhead generic engine; it has no constraint propagation, no clause indexing, no occurs-check elision. What it does have is ! (cut) and the ability to inline arbitrary JS for heuristic scoring. The repertoire: Heuristic + cut-and-commit. Score candidates with an inline JS goal, sort, take the best, ! to commit. Turns O(branching^depth) into O(depth). Right when a good heuristic exists (Warnsdorff for knight; most-constrained-variable for CSP). Constraint propagation interleaving. Don't generate-then-test. Instead, interleave the constraint check with the choice — member(X, Domain), alldistinct([X, Y1, Y2, Y3]) rather than member(X, Domain), member(Y1, Domain), ..., alldistinct(...). Each choice immediately propagates against the partial solution, killing whole subtrees before they're walked. First-solution semantics with gen().next(). If you only need one solution, drive the search with gen() (the generator solver) and pull a single result. solve(rules, name, args, callback) exhausts the search tree regardless of what the callback does — the user callback is wrapped as env => (callback(env), false) to force backtracking on every solution. gen(rules, name, args).next() pauses after the first yield. The Knight's-Tour partial-tour test was the case study: 86,855 ms → 27 ms by swapping solve(...) for gen(...).next(), with no change to the rule encoding. See solvers-gen for the API. Drop one of the dimensions. A 5×5 Knight's Tour is intrinsically harder than a 4×4. If your real workload doesn't need N=10, take N=8. The combinatorial wall is steep enough that one click smaller can collapse a multi-second search to instantaneous. For most problems, encoding-side fixes are 10–100× wins and take an afternoon. Reach for them first."
+    },
+    {
+      "id": 35,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "Mitigation 2 — yopl-side (longer term)",
+      "anchor": "mitigation-2--yopl-side-longer-term",
+      "text": "If your encoding is already as tight as it gets and you're still hitting the wall, the bottleneck moves into yopl's per-call cost: proof-loop frame allocation, env push/pop, deep6 unification on every clause match. Reducing this is on the project queue but doesn't have a concrete plan yet. Candidate levers (all speculative, none committed): Variable allocation pooling. generateVariables(count) mints count + 1 fresh variable(Symbol()) per clause attempt; under deep search this allocator dominates the per-call profile. A free-list / arena that reclaims on env.pop would lower the per-call cost. Risk: Symbol-name uniqueness has to be preserved. Faster cons-walk in assemble / deref. Walking deeply-nested cons lists touches one closure cell per node. A specialized walker that knows about {value, next} shape could be tighter. Risk: deep6 owns the walker; changes coordinate across both projects. Alternative IR backends. Three research items filed (see projects/yopl/queue in the vault — public mirror not yet up): IR → JS source codegen (eval'd or emitted as a module — may reach a different V8 JIT tier than the closure-factory shape), IR → WASM (WAM-style abstract machine; largest investment, boundary cost may dominate), and a leaner JS runtime as an IR target (trampolined / stack-machine — folds cut + backtrack into explicit opcodes). All three gated on the parity bench and cross-validation dogfood being stable enough to detect regressions automatically. These are research-tier; don't budget on them. Encoding-side wins are the load-bearing answer for now."
+    },
+    {
+      "id": 36,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "solve vs gen().next() — same engine, different semantics",
+      "anchor": "solve-vs-gennext--same-engine-different-semantics",
+      "text": "The four solvers (solve, solvers-gen, solvers-async, solvers-asyncGen) share one proof engine — they differ only in how they deliver solutions and whether they can await. For feasibility purposes, the relevant distinction is: You want Use ----------------------------------------- -------------------------- Every solution (enumeration) solve(...) with callback Side-effect on every solution solve(...) with callback The first solution and properties of it gen(...).next() Lazy enumeration with early break gen(...) in for...of Composition with iterator utilities gen(...) Async result handler / await per result solversAsync solve has no early-exit mechanism — the user callback's return value is ignored (the wrapper hard-codes false to force backtracking). If your test code reads if (!result) { result = ...; } and then asserts on result, you've written an enumerate-all where you meant first-solution. Switch to gen(...).next(). This is purely a driver choice; the underlying rules don't change. The same tour/4 rule that took 86 s to enumerate under solve(...) returned the first solution in 27 ms under gen(...).next(). See logs/2026-05-10-yopl-test-suite-profiling.md in the vault for the diagnostic walkthrough."
+    },
+    {
+      "id": 37,
+      "page": "Search-feasibility",
+      "title": "Search feasibility",
+      "heading": "See also",
+      "anchor": "see-also",
+      "text": "solve — push-style enumeration entry point. solvers-gen — pull-style generator driver. Writing-rules — how to express the encoding-side mitigations. Using-deep6 — the per-call cost model (env push/pop + unify)."
+    },
+    {
+      "id": 38,
+      "page": "TODO",
+      "title": "TODO",
+      "heading": "TODO",
+      "anchor": "",
+      "text": "Add cut (!). Port a library of useful yopl rules. Implement a compiler from a yopl format to JavaScript? Implement yopl modules as JavaScript functions/structures?"
+    },
+    {
+      "id": 39,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "Using deep6",
+      "anchor": "using-deep6",
+      "text": "yopl is the most demanding consumer of deep6 in the fleet. The solver and rule library together exercise every non-trivial deep6 surface: speculative Env push/pop under backtracking, fresh Variable creation under deep recursion, in-place unification, the wildcard, runtime isVariable guards, and result extraction via assemble. If you're building your own deep6-based engine, or writing a custom predicate in yopl that calls deep6 directly, this page is the worked baseline. Every section names the pattern, points at the yopl source where it appears, and flags the common bugs. For the deep6 API itself, see the deep6 README. This page is yopl-side how-to."
+    },
+    {
+      "id": 40,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "Imports",
+      "anchor": "imports",
+      "text": "import {EnvMap} from 'deep6/env-map.js'; import {, isVariable, variable} from 'deep6/env.js'; import unify, {open, soft} from 'deep6/unify.js'; import assemble from 'deep6/traverse/assemble.js'; Six imports cover the entire surface yopl exercises. EnvMap is the value-model implementation yopl uses (deep6 1.3.1+); the older Env is still exported by deep6 but yopl no longer uses it."
+    },
+    {
+      "id": 41,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "1. Env lifecycle — speculative bindings under backtracking",
+      "anchor": "1-env-lifecycle--speculative-bindings-under-backtracking",
+      "text": "The proof loop in src/solve.js allocates one root env and reuses it for the entire query by treating it as a stack of binding frames. const env = new EnvMap(); env.options.openObjects = true; // before trying a rule clause: env.push(); if (unify(headArgs, callArgs, env)) { // success: env now has new bindings on top frame // proceed deeper } else { env.pop(); // failure: discard the frame, bindings vanish } push() snapshots the current binding set; pop() restores it. This is the load-bearing trick that lets the explicit-stack proof loop do backtracking by simply popping a frame — there's no separate \"trail\" structure, no copy-on-write, no diff. Unification can mutate env freely between matching push/pop pairs because pop reverts. env.options is a per-call options bag (matching modes for objects, arrays, maps, sets — openObjects, openArrays, openMaps, openSets, loose, circular, ignoreFunctions, signedZero, symbols). yopl sets openObjects: true at root so object literals match subset-style by default. Per-call overrides are handled by unifyOpts in rules/system.js, which saves and restores env.options around the unify call. Direct binding (no unification) is available via env.bindVal(name, value). yopl uses it to bind the synthetic \"call frame\" variable that meta-predicates like cut and halt need to walk back up the stack — see src/solve.js:38. Common bug: forgetting env.pop() after a failed unify. The discarded bindings will pollute the next attempt and produce wrong answers, not crashes. yopl owns the correct sequencing in src/solve.js; user-written inline goals (${({X}) => env => ...}) must not call env.push() themselves — the proof loop has already framed the call."
+    },
+    {
+      "id": 42,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "2. Variable creation — Symbol names under deep recursion",
+      "anchor": "2-variable-creation--symbol-names-under-deep-recursion",
+      "text": "Each rule clause is invoked with a fresh batch of logical variables. yopl mints them with Symbol-typed names: let counter = 0; const generateVariables = count => { const vars = new Array(count); for (let i = 0; i < count; ++i) vars[i] = variable(Symbol(counter++)); return vars; }; (src/solve.js, same shape in all four solvers under src/solvers/.) Why Symbol and not string? A recursive proof tree can instantiate the same clause many times concurrently on the stack — member(X, [|T]) :- member(X, T). walking a 100-element list has 100 live activations, each with its own X and T. A naïve string-name scheme ('X', 'T') would collide across activations and produce wrong bindings. Symbol(counter++) guarantees uniqueness; the monotonic counter is just for debugger readability. The IR-level Var('X') you write in source code is not the same object as a runtime Variable — lower.js converts each named IR Var into a positional parameter of the generated rule function. At call time, generateVariables passes fresh variable(Symbol(N)) instances; the rule function closes over them as its lexical scope. For ad-hoc fragments outside the compiler — e.g., assembling test inputs by hand — call variable() (no arg) for a Symbol()-named fresh var, or variable('Name') for a string name. Symbol names are safer in production code; string names read better in tests where you assemble against them."
+    },
+    {
+      "id": 43,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "3. Variable inspection inside inline goals",
+      "anchor": "3-variable-inspection-inside-inline-goals",
+      "text": "Inline JS goals (${({X, Y}) => env => ...}) receive their parameter binding through the rule-function call site and access deep6 vars via the captured names. Three operations are common: // Is the variable bound? X.isBound(env); // Get its bound value (deref through any chained bindings) X.get(env); // Runtime check on an arbitrary term (after a get, for example) isVariable(x); Pattern: forward-mode predicates verify their inputs are bound, fail otherwise. rule( 'isArray', 1 )( clause(X) :- ${({X}) => env => X.isBound(env) && Array.isArray(X.get(env))} ); (src/rules/native.js.) Bidirectional predicates branch on which side is bound (the arrayList rule in src/rules/native.js is the canonical pattern — array→cons when A is bound, cons→array when L is bound, both unbound → fail). isVariable(x) checks whether x is itself a deep6 Variable instance (not whether some named variable is bound). yopl uses it inside list-walk loops where a cons cell's next might be null, a value, or another unbound Variable (open tail) — see arrayList in src/rules/native.js."
+    },
+    {
+      "id": 44,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "4. Unification — in-place, side-effecting",
+      "anchor": "4-unification--in-place-side-effecting",
+      "text": "unify(a, b, env) is the central operation. It returns a truthy value (the same env) on success and false on failure, and mutates env in place — successful bindings land on whatever frame is currently on top. import {unify} from 'deep6/unify.js'; env.push(); const ok = unify(L, cell, env); if (ok) { // bindings landed on the new frame return true; } env.pop(); return false; The contract is \"caller frames the call.\" If you don't push() before, successful bindings land on whatever frame is current and persist past your call — your caller has to revert them, but it doesn't know they exist. If you do push() but forget pop() on failure, the empty frame leaks until the next outer pop cleans it up. For inline goals invoking unify directly (the native.js rules do this in their JS handlers), yopl's proof loop has already done the push — return truthy and the loop will eventually pop on backtrack. Return false (failure) and the loop will pop for you too. The handler itself never pushes or pops. unify is recursive across structure: objects unify field-by-field, arrays element-by-element, cons cells value + next, strings/numbers/booleans by ===. The matching mode for each container kind is read from env.options (so openObjects: true means missing fields in either side are ignored). The open(...) and soft(...) wrappers (see next section) lock the matching mode regardless of env.options."
+    },
+    {
+      "id": 45,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "5. Sentinels — wildcards and subset-matching wrappers",
+      "anchor": "5-sentinels--wildcards-and-subset-matching-wrappers",
+      "text": "import {} from 'deep6/env.js'; import {open, soft} from 'deep6/unify.js'; is the wildcard sentinel — it unifies with anything and is never bound. yopl re-exports it from yopl/compile so IR construction can splice it without an extra import. Each in compiled source lowers to a fresh variable() (since 2026-05-10) — matching ISO Prolog \"anonymous variable\" semantics, where two in the same clause are not the same variable. open({tag: 'a'}) wraps a value to lock subset-matching regardless of env.options.openObjects. Useful when the surrounding env has open-objects off but a specific term needs it on (e.g., a meta-predicate that intentionally accepts objects with extra fields). soft(x) flips the open/closed mode for a single term — opposite of open if the env is closed-by-default, etc. Both are pass-through under the Lit-walker — if you embed them in compiled IR via ${Lit(open({...}))}, lowering preserves the wrapper."
+    },
+    {
+      "id": 46,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "6. Result extraction — assemble outside the proof loop",
+      "anchor": "6-result-extraction--assemble-outside-the-proof-loop",
+      "text": "import assemble from 'deep6/traverse/assemble.js'; solve(rules, 'member', [X, list], env => { console.log('X =', assemble(X, env)); }); assemble(V, env) walks the binding graph from V and returns a fully-materialized JS value — bound variables substituted, cons cells walked, nested objects/arrays/maps/sets reconstructed. The result has no live references back into env. Use assemble inside a result callback (where bindings are still valid), never after the callback returns — the proof loop will have pop()ed by then. For partial inspection inside an inline goal, V.get(env) returns the immediate binding (one level of deref); assemble walks the whole graph. Prefer get in hot paths; reach for assemble only when you actually need the materialized structure."
+    },
+    {
+      "id": 47,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "Common bugs",
+      "anchor": "common-bugs",
+      "text": "These are the ones yopl's own development hit; flagged so you can avoid them: Mutating env.options without saving/restoring. A predicate that flips openObjects and doesn't restore breaks every later unify on the same branch. yopl's unifyOpts predicate in src/rules/system.js is the template — clone env.options, set the override, run the unify, restore the original. The env's frame stack doesn't capture options. Returning env from an inline goal instead of true. The proof loop treats the return value as a control signal — truthy = succeed, false = fail, null = succeed-but-no-new-goals. Returning env is truthy, so it works most of the time, but the loop's discriminator on newGoals (whether to push sub-goals onto the stack) gets confused. Return true for \"this inline goal succeeded, continue with the next body goal.\" Calling unify outside an env.push() / env.pop() frame. Bindings leak into the outer frame and survive past the predicate's failure. Only happens in user-authored predicates — the proof loop frames its own unify calls. If you're writing an inline goal that calls unify directly (as arrayList does), the proof loop has already framed you — return truthy/falsy, don't push/pop yourself. isVariable(x) vs x.isBound(env). isVariable(x) checks the type of x; x.isBound(env) checks whether a specific Variable has a binding in this env. Two different questions — use the right one. Walking a cons list typically needs isVariable(cell) (is this slot a hole?) followed by cell.isBound(env) (is the hole filled?). Forgetting that unification can succeed without binding anything. unify(3, 3, env) returns truthy and changes nothing in env. Predicates that \"post-check\" by reading env need to assemble the actual term, not check .isBound of an input."
+    },
+    {
+      "id": 48,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "Where these patterns appear in yopl",
+      "anchor": "where-these-patterns-appear-in-yopl",
+      "text": "Pattern Files --------------------------------- -------------------------------------------------------------------------------- Env lifecycle (push/pop loop) src/solve.js, src/solvers/{async,asyncGen,gen}.js Variable creation under recursion generateVariables in all four solvers Variable inspection inline src/rules/{system,comp,math,bits,logic,native}.js Unify entry from inline goal src/rules/native.js (arrayList, arrayGet, arraySet, arrayLength, etc.) wildcard in IR Re-exported by src/compile/ir.js; lowered in src/compile/lower.js open / soft wrappers Re-exported by src/compile/ir.js; preserved by the Lit-walker in lower.js Result extraction Consumer code in tests/.js and the solve wiki page examples"
+    },
+    {
+      "id": 49,
+      "page": "Using-deep6",
+      "title": "Using deep6",
+      "heading": "See also",
+      "anchor": "see-also",
+      "text": "Writing-rules — the hand-written rule encoding that uses these patterns. compile-overview — the compiler that lowers IR to these patterns. solve — the main entry point that orchestrates the proof loop. deep6 on npm — the unification engine."
+    },
+    {
+      "id": 50,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Writing rules",
+      "anchor": "writing-rules",
+      "text": "A complete guide to authoring yopl rules. After reading this page you should be able to define your own rule database, run it through any of the four solvers, and reach for the right control predicate when you need it. For most new rules, prefer the per-clause compiler DSL. See compile-overview — the rule(name, arity)(...) + tagged-template clause syntax reads like Prolog, catches arity drift at validation time, and emits the right call(...) wrapping automatically. This page documents the underlying hand-written encoding the compiler lowers to. You'll still want it for low-level work (control predicates that need direct stack access, integration with custom unifiers, etc.) but it's no longer the recommended starting point."
+    },
+    {
+      "id": 51,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "What a rule is",
+      "anchor": "what-a-rule-is",
+      "text": "A rule in yopl is a JavaScript function that, given a fresh batch of logical variables, returns an array of terms. The first element of that array is the rule's head; the remaining elements are the body. const rules = { // factName: head and body factory greeting: () => [{args: ['hello, world']}] }; Read this as Prolog's greeting('hello, world').. There is one rule named greeting, its head has one argument (the string 'hello, world'), and its body is empty. The solver looks up rules by name, calls the rule function to get a fresh body each time the rule is tried, and tries to unify the rule's head arguments against the goal's arguments. On success, the body is evaluated as a sequence of goals."
+    },
+    {
+      "id": 52,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Heads, terms, and the head / term helpers",
+      "anchor": "heads-terms-and-the-head--term-helpers",
+      "text": "Hand-writing {args: […]} and {name: …, args: […]} literals is error-prone. The system.js module exports two helpers: import {head, term} from 'yopl/rules/system.js'; head(1, 2, 3); // → {args: [1, 2, 3]} term('member', X, list); // → {name: 'member', args: [X, list]} Use head for the rule head and term for body goals that invoke other rules. The two examples below are equivalent — the second is what you should normally write. // raw object literals const rulesA = { member: [(V, X) => [{args: [{value: V, next: X}, V]}], (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]] }; // using head/term import {head, term} from 'yopl/rules/system.js'; const rulesB = { member: [(V, X) => [head({value: V, next: X}, V)], (V, X) => [head({next: X}, V), term('member', X, V)]] };"
+    },
+    {
+      "id": 53,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Logical variables",
+      "anchor": "logical-variables",
+      "text": "The variables passed to a rule body factory are fresh on every call. This is what gives yopl its Prolog-like behavior: each new attempt at a rule starts with a clean set of variables, even when the same rule is invoked recursively. The number of variables you need to declare is the number of formal parameters in your rule function. The solver looks at rule.length and supplies that many variables (plus one extra used internally as a cut anchor — more on that below). import {head, term} from 'yopl/rules/system.js'; const rules = { // last(List, Element) — Element is the last element of List last: [ // Base case: a single-element list — element is the head. X => [head({value: X, next: null}, X)], // Recursive case: skip the head, recurse on the tail. (X, Y) => [head({next: X}, Y), term('last', X, Y)] ] }; Two notes about this example: The first clause's parameter X is the value of the single-element list and the second argument of last. Unification matches both positions to the same logical variable. The recursive clause uses two variables: X is the tail of the list and Y is the (still unknown) last element. Inside the body, term('last', X, Y) recurses with the tail."
+    },
+    {
+      "id": 54,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Single rule vs. disjunction",
+      "anchor": "single-rule-vs-disjunction",
+      "text": "A rule can be written in two forms: Single function — a rule with exactly one clause: const rules = { greeting: () => [head('hello, world')] }; Array of functions — a disjunction: try each clause in order, backtracking when one fails: const rules = { last: [ X => [head({value: X, next: null}, X)], // base case (X, Y) => [head({next: X}, Y), term('last', X, Y)] // recursive ] }; The two forms behave identically when the disjunction has a single clause: {r: f} is the same as {r: [f]}."
+    },
+    {
+      "id": 55,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Running a rule",
+      "anchor": "running-a-rule",
+      "text": "Pick a solver based on whether you need a callback or generator interface, and synchronous or asynchronous evaluation: import solve from 'yopl'; // sync callback import gen from 'yopl/solvers/gen.js'; // sync generator import asyncSolve from 'yopl/solvers/async.js'; // async callback import asyncGen from 'yopl/solvers/asyncGen.js'; // async generator The two callback solvers take (rules, name, args, callback) and invoke the callback once per solution; the two generator solvers take (rules, name, args) and yield each solution. Use assemble(variable, env) from deep6/traverse/assemble.js to extract bound values from the per-solution environment. import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import solve from 'yopl'; const X = variable('X'); solve(rules, 'last', [{value: 1, next: {value: 2, next: null}}, X], env => { console.log(assemble(X, env)); // 2 });"
+    },
+    {
+      "id": 56,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Inline goal functions",
+      "anchor": "inline-goal-functions",
+      "text": "Sometimes you need behavior that isn't expressible as a chain of rule calls — a side effect, a numeric computation, a binding from native JavaScript data. For these cases a body goal may be a JavaScript function instead of a structured term: const rules = { positive: X => [head(X), env => X.isBound(env) && X.get(env) > 0] }; The inline goal function receives (env, goals, stack): env is the live unification environment. Use variable.get(env), variable.isBound(env), and env.bindVal(name, value) to read or write bindings. goals is the linked list of pending goal frames (rarely useful directly). stack is the solver's choice-point stack (used by cut). Return values: true (or any truthy non-object) — succeed and advance to the next goal. false — fail and trigger backtracking. A goal frame object — replace the current continuation. call (see below) uses this to inject a goal that is computed at run time. Use inline goals sparingly: they are powerful but bypass the unifier, which is what makes the rest of the system reversible."
+    },
+    {
+      "id": 57,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Control predicates",
+      "anchor": "control-predicates",
+      "text": "The system.js module exports a small kit of control-flow predicates that mirror Prolog's standard library: Helper Purpose ------------------ ------------------------------------------------------------------------------ fail Always fails. Forces backtracking from the current branch. halt Exception-style abort: clears the entire proof search. cut(sys) Prolog ! — commits to the current rule clause; later clauses are not tried. call(X) Meta-call: evaluate X (a goal name, term, or bound variable) as a body goal. isBound(...vars) Succeeds when every supplied variable is currently bound. cut requires a small ceremony. The solver gives every rule one extra logical variable beyond the formal parameters; collect it with a rest argument named by convention ...sys and pass it through to cut: import {head, cut, fail, list, rest, term} from 'yopl/rules/system.js'; const rules = { // member that stops at the first match (like Prolog's memberchk) member: [(V, X, ...sys) => [head(list(V, rest(X)), V), cut(sys)], (V, X) => [head({next: X}, V), term('member', X, V)]] }; Without cut, the same member predicate would enumerate every position at which V appears."
+    },
+    {
+      "id": 58,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Building lists",
+      "anchor": "building-lists",
+      "text": "yopl represents lists as JavaScript cons cells: {value, next} chains terminated by null. Two helpers make this convenient: import {list, listHead, rest} from 'yopl/rules/system.js'; list(); // null list(1, 2, 3); // {value: 1, next: {value: 2, next: {value: 3, next: null}}} list(1, 2, rest(tail)); // last argument becomes the tail of the cons chain listHead(1, 2, tail); // same as list(1, 2, rest(tail)) but the tail is positional Use list when you have an explicit tail in mind, listHead when you are pattern-matching against the front of a list inside a rule head."
+    },
+    {
+      "id": 59,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Composing rule libraries",
+      "anchor": "composing-rule-libraries",
+      "text": "Rule databases are plain JavaScript objects. Compose them by spreading the built-in libraries into your own: import {rules as systemRules} from 'yopl/rules/system.js'; import {rules as compRules} from 'yopl/rules/comp.js'; import {rules as mathRules} from 'yopl/rules/math.js'; const rules = { ...systemRules, ...compRules, ...mathRules, // your own rules inRange: (X, L, H) => [head(X, L, H), term('le', L, X), term('le', X, H)] }; Later spreads win on collisions, so your own rules can override library defaults if you wish."
+    },
+    {
+      "id": 60,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "A complete worked example: length",
+      "anchor": "a-complete-worked-example-length",
+      "text": "The length predicate relates a list to its length. Below is a forward-only version that computes the length of a known list using add from the math library. import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import solve from 'yopl'; import {head, term, rules as systemRules} from 'yopl/rules/system.js'; import {rules as mathRules} from 'yopl/rules/math.js'; const rules = { ...systemRules, ...mathRules, // length(null, 0). // length([ | T], N) :- length(T, M), add(M, 1, N). length: [() => [head(null, 0)], (T, N, M) => [head({next: T}, N), term('length', T, M), term('add', M, 1, N)]] }; const N = variable('N'); solve(rules, 'length', [{value: 'a', next: {value: 'b', next: {value: 'c', next: null}}}, N], env => { console.log(assemble(N, env)); // 3 }); This example shows the typical pattern: Spread the library predicates you need (mathRules for add). Define your rules in terms of both the library and your own helpers. Use head for the head and term for recursive / library calls. Run the rule through any solver and assemble the result."
+    },
+    {
+      "id": 61,
+      "page": "Writing-rules",
+      "title": "Writing rules",
+      "heading": "Where to look next",
+      "anchor": "where-to-look-next",
+      "text": "solve — the main callback solver and the rule shape it accepts. solvers-gen, solvers-async, solvers-asyncGen — alternative drivers. rules-system — every helper and predicate in the system module, with examples. rules-comp, rules-math, rules-bits, rules-logic — the built-in rule libraries."
+    },
+    {
+      "id": 62,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "compile-overview",
+      "anchor": "compile-overview",
+      "text": "The rule compiler ships in src/compile/. It provides a pure-data IR (5 Term kinds + 4 Goal kinds + Clause + Rule), a lowering pass that produces runtime rule functions, and two tagged-template front-ends: a per-clause DSL (clause\\...\\) and a strict-Prolog whole-program parser (prolog\\...\\). Both front-ends emit identical IR for the shared subset. front-ends IR lower.js src/solve.js ───────────────── ───────────── ──────────────────── ───────────── clause... Rule { function (...vars) { rules[name] = prolog... name ... [fn1, fn2, ...] arity } clauses[] function (...vars) { } ... } → rules dict Front-ends emit IR; the runtime never sees IR. Lowering is the only place that knows the runtime rule shape — front-ends and the IR are insulated. The full design (IR shapes, lowering decisions, the Lit-walker, validation) is in dev-docs/compiler-ir.md. This page is the user-facing reference for the IR + lowering + per-clause DSL; the strict-Prolog form has its own page at compile-prolog."
+    },
+    {
+      "id": 63,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Public subpaths",
+      "anchor": "public-subpaths",
+      "text": "Import path Exports ----------------------------- ----------------------------------------------------------------------------------------------------------------- yopl/compile IR constructors + lowerRule / lowerRules + validate / validateOrThrow + IR symbol + deep6 re-exports. yopl/compile/clause.js Per-clause tagged-template DSL: rule(name, arity)(clause\\...\\, ...). yopl/compile/prolog Strict-Prolog tagged-template parsers: prolog\\...\\, prologClause\\...\\. yopl/compile/prolog/file.js Filesystem-backed loaders for .pl files: prologFile, prologFileAsync. (Node / Bun / Deno; needs node:fs.)"
+    },
+    {
+      "id": 64,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Quick start",
+      "anchor": "quick-start",
+      "text": "import solve from 'yopl'; import {variable as v} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import {rule, clause} from 'yopl/compile/clause.js'; import {lowerRules} from 'yopl/compile'; const rules = lowerRules([rule('member', 2)(clause(X, [X | ]), clause(X, [ | T]) :- member(X, T))]); const X = v('X'); const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}}; solve(rules, 'member', [X, list], env => console.log(assemble(X, env))); // 1, 2, 3 For program-style source with multi-clause rules in one tag, use the strict-Prolog form: import {prolog} from 'yopl/compile/prolog'; const rules = prolog member(X, [X | ]). member(X, [ | T]) :- member(X, T). ; See compile-prolog for the strict-Prolog tag's full surface (body operators, op/3 directives, file loading, source maps). Compare both to the hand-written encoding in Writing-rules — both compiled forms emit the right call(...) wrapping automatically and the validator catches arity drift at compile time."
+    },
+    {
+      "id": 65,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "The clause DSL",
+      "anchor": "the-clause-dsl",
+      "text": "rule(name, arity)(...clauses) returns an IR Rule. Each clause is built via the tagged-template: clauseHEAD :- BODY // body optional; bodyless clause is a fact"
+    },
+    {
+      "id": 66,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Inside a clause",
+      "anchor": "inside-a-clause",
+      "text": "Syntax Meaning ----------------------- ---------------------------------------------------------- X, user Logic Variable (uppercase or -prefixed identifier). Wildcard (matches anything, doesn't bind). null, true, false JS literals. 42, -3.14 Numeric literals. \"foo\", 'foo' String literals (escapes via \\). [X, Y, Z] Cons-list with null tail. [X, Y \\ T] Cons-list with explicit tail (use \\ , mirroring Prolog). compound(args) Compound term {name: 'compound', args: [...]}. ! Cut. fail Fail goal. ${value} Interpolation slot — auto-wrapped per its position."
+    },
+    {
+      "id": 67,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Interpolation auto-wrap",
+      "anchor": "interpolation-auto-wrap",
+      "text": "Interpolation slots (${...}) are auto-wrapped based on whether they appear in argument or goal position: Arg position (head args, list elements, compound args): Value Wrapped as -------------------------------------------------------- -------------------------------------------------------- Primitive (number, string, boolean, null, undefined) Lit(value) IR node (object with string kind) passed through Function throws — wrap explicitly with Js(...) Plain object (no kind) throws — wrap explicitly with Lit(...) or build IR Array throws Goal position (body): Value Wrapped as ------------------------ ------------------------ Function Js(fn) (factory shape) IR node passed through Primitive throws Plain object (no kind) throws The strict \"throw on plain object\" fence catches a class of bugs where the user intended IR but forgot a constructor (e.g., wrote {name: 'foo', args: []} instead of Compound('foo'))."
+    },
+    {
+      "id": 68,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Caveat — strings can't span interpolation slots",
+      "anchor": "caveat--strings-cant-span-interpolation-slots",
+      "text": "const i = 5; clause(X, 'item${i}'); // ERROR — the lexer can't close the string across chunks clause(X, ${'item' + i}); // OK — primitive auto-wraps to Lit('item5') The interpolation must span complete lexemes; tagged-template chunks are lexed independently."
+    },
+    {
+      "id": 69,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Source positions",
+      "anchor": "source-positions",
+      "text": "clause\\...\\always attaches an optionalsource: {line, col}annotation to the resultingClauseIR (each tag is one clause; the cost is negligible). The strict-Prolog tag opts into this via asourceMap: true configurator option — see compile-prolog § Source maps."
+    },
+    {
+      "id": 70,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "The Lit-walker",
+      "anchor": "the-lit-walker",
+      "text": "Lit(value) lowers per activation. The walker descends into plain objects and arrays inside the value, and recursively lowers any nested IR node (Var, Wild, Cons, Compound, Lit) with the activation's fresh logic Variables. So an object literal doubles as a pattern matcher and a constructor: import {rule, clause} from 'yopl/compile/clause.js'; import {Lit, Var} from 'yopl/compile'; // Match any object whose age field is X; bind X. clause(${Lit({age: Var('A')})}, A) :- ...; // Construct the same shape from a bound A. clause(${Lit({age: Var('A')})}, A); The walker is gated on a closed set of IR kind discriminators (var | wildcard | literal | cons | compound), so user objects with a domain kind field (e.g. {kind: 'click', x: 10}) aren't misread. Maps, Sets, Dates, and Wrap-wrapped values from open() / soft() pass through unchanged — to put logic Variables inside a Map value, build the Map inside a Js body goal where you have direct access to activation Variables."
+    },
+    {
+      "id": 71,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "IR constructors",
+      "anchor": "ir-constructors",
+      "text": "Imported from yopl/compile."
+    },
+    {
+      "id": 72,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Terms",
+      "anchor": "terms",
+      "text": "Constructor Returns ----------------------- ---------------------------------------------------------------------------------- Var(name?) {kind: 'var', name} — name optional; Var() mints a fresh Symbol. Wild() {kind: 'wildcard'} Lit(value) {kind: 'literal', value} — walked per activation if it contains nested IR. Cons(head, tail) {kind: 'cons', head, tail} — one cons cell. Compound(name, args?) {kind: 'compound', name, args} — name may be a VarTerm for dynamic dispatch. List(items, tail?) Build a cons-list from an array; empty defaults to Lit(null)."
+    },
+    {
+      "id": 73,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Goals",
+      "anchor": "goals",
+      "text": "Constructor Returns ------------------- ------------------------------------------------------------------------------ Call(name, args?) {kind: 'call', name, args} — name may be a VarTerm for dynamic dispatch. Cut() {kind: 'cut'} Fail() {kind: 'fail'} Js(factory) {kind: 'js', factory} — factory(vars, sys) invoked per activation."
+    },
+    {
+      "id": 74,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Structure",
+      "anchor": "structure",
+      "text": "Constructor Returns ---------------------------- ------------------------ Clause(head, body?, vars?) {head, body, vars?} Rule(name, arity, clauses) {name, arity, clauses}"
+    },
+    {
+      "id": 75,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Re-exports from deep6",
+      "anchor": "re-exports-from-deep6",
+      "text": "Re-export Purpose ---------------- ----------------------------------------------------------- open(o) Wrap factory — locks subset matching regardless of env. soft(o) Wrap factory — extends both sides with each other's keys. (also any) The deep6 match-anything sentinel. IRKINDS Closed set of kind discriminators used by the Lit-walker. These propagate through Lit(...) so Lit(open({tag: 'a'})) works as expected."
+    },
+    {
+      "id": 76,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "The Js factory shape",
+      "anchor": "the-js-factory-shape",
+      "text": "Inline JS goals are built via the Js IR kind (often auto-wrapped from a function in goal position): type JsFactory = (vars: Record , sys: ReadonlyArray ) => GoalFn; vars — the activation's user-Variable bindings, keyed by user-var name. sys — the choice-point frame slot used by cut(sys). clause(X) :- ${({X}) => env => X.isBound(env) && X.get(env) > 0}; For symbol-named anonymous Variables (Var() without a name argument), destructure with a computed property name: const X = Var(); clause(${X}) :- ${({[X.name]: x}) => env => x.isBound(env)};"
+    },
+    {
+      "id": 77,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Lowering",
+      "anchor": "lowering",
+      "text": "Imported from yopl/compile. Function Returns ------------------- -------------------------------------------------------------- lowerRule(rule) RuleBody[] — array of runtime clause functions for one Rule. lowerRules(rules) Rules — runtime dictionary keyed by rule name. Each clause is walked per activation with fresh logic Variables — the IR is read-only, the lowered values are fresh. The Lit-walker handles nested IR; Compound and Cons walkers handle the structure."
+    },
+    {
+      "id": 78,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Validation",
+      "anchor": "validation",
+      "text": "Imported from yopl/compile. Function Returns ---------------------------------- ---------------------------------------- validate(rules, options?) Issue[] — empty when clean. validateOrThrow(rules, options?) void — throws on first non-empty list. Issue kinds: arity-mismatch, call-arity-mismatch, undeclared-var, duplicate-rule, unresolved-rule (opt-in via options.checkRuleReferences). undeclared-var only fires when Clause.vars is supplied explicitly — front-ends that compute vars from head/body don't trigger it."
+    },
+    {
+      "id": 79,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "Per-clause unification options",
+      "anchor": "per-clause-unification-options",
+      "text": "The unifyOpts/3 system predicate runs deep6 unification with a per-call options bag, restoring the env's baseline options before the goal returns. From clause source, wrap the bag with Lit({...}): rule('strictEq', 2)(clause(X, Y) :- unifyOpts(X, Y, ${Lit({openObjects: false})})); Recognized keys: openObjects, openArrays, openMaps, openSets, loose, circular, ignoreFunctions, signedZero, symbols. See rules-system for the full table."
+    },
+    {
+      "id": 80,
+      "page": "compile-overview",
+      "title": "compile-overview",
+      "heading": "See also",
+      "anchor": "see-also",
+      "text": "Home — module overview. compile-prolog — strict-Prolog tagged-template front-end (prolog\\...\\, prologClause\\...\\, prologFile). rules-system — generic logic-programming predicates (unifyOpts, type tests, control flow, higher-order). rules-math — arithmetic predicates including is/2, =:=, =\\=. rules-native — JS-native bridge predicates (Array / Map / Set / Date). Writing-rules — older hand-written rule encoding (still supported). dev-docs/compiler-ir.md — IR design rationale, decisions, practical patterns. dev-docs/prolog-parser.md — strict-Prolog parser internals (Pratt, body-expr, goalize, helper rules)."
+    },
+    {
+      "id": 81,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "compile-prolog",
+      "anchor": "compile-prolog",
+      "text": "The strict-Prolog tagged-template front-end parses standard Prolog source into the same IR the per-clause compile-overview DSL produces. Two tags, one whole-program parser, one single-clause parser; both share the lexer + Pratt machinery in src/compile/parse/ and lower through the same lower.js. The internal design (Pratt parser, goalize, helper-rule minting for ;/->, polymorphic-tag scaffolding) is in dev-docs/prolog-parser.md. This page is the user-facing reference."
+    },
+    {
+      "id": 82,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Quick start",
+      "anchor": "quick-start",
+      "text": "import solve from 'yopl'; import {variable as v} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import {prolog} from 'yopl/compile/prolog'; import {rules as systemRules} from 'yopl/rules/system.js'; const rules = { ...systemRules, ...prolog member(X, [X | ]). member(X, [ | T]) :- member(X, T). }; const X = v('X'); const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}}; solve(rules, 'member', [X, list], env => console.log(assemble(X, env))); // 1, 2, 3 The tag returns the lowered runtime Rules dict ready to spread into the rule database. The parsed IR is also attached under Symbol.for('yopl.ir') (importable as IR from yopl/compile) for inspection / cross-validation / codegen."
+    },
+    {
+      "id": 83,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Tags",
+      "anchor": "tags",
+      "text": "Tags"
+    },
+    {
+      "id": 84,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "prolog\\...source...\\``",
+      "anchor": "prologsource",
+      "text": "Parse a multi-clause program. Returns the lowered Rules dict by default; pass {lower: false} (via the configurator form below) to get the IR Rules dict instead. import {prolog} from 'yopl/compile/prolog'; const rules = prolog parent(tom, bob). parent(tom, liz). parent(bob, ann). ancestor(X, Y) :- parent(X, Y). ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y). ;"
+    },
+    {
+      "id": 85,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "prologClause\\...clause...\\``",
+      "anchor": "prologclauseclause",
+      "text": "Parse a single clause. Useful for incrementally building rule libraries or for IR inspection. The trailing . is auto-appended if absent. Returns {name, head, body, helpers?} — name is the head functor; helpers is present when the body produced $orN / $iteN helper rules (see Body operators below). import {prologClause} from 'yopl/compile/prolog'; prologClausegreen; // → {name: 'green', head: [], body: []} prologClausemember(X, [X | ]); // → {name: 'member', head: [Var('X'), Cons(Var('X'), Wild())], body: []}"
+    },
+    {
+      "id": 86,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Three call shapes",
+      "anchor": "three-call-shapes",
+      "text": "Both tags are polymorphic — the same identifier handles tag form, function form, and configurator form (lifted from dollar-shell's bqSpawn)."
+    },
+    {
+      "id": 87,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Tag form",
+      "anchor": "tag-form",
+      "text": "prologsource; // tagged template — parses the literal"
+    },
+    {
+      "id": 88,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Function form (prolog(source [, options]))",
+      "anchor": "function-form-prologsource--options",
+      "text": "Parses a string. Useful for source already in a variable, e.g. file content. (For loading files from disk, prefer the dedicated prologFile loader below.) const src = parent(tom, bob). parent(bob, ann). ; const rules = prolog(src); const ir = prolog(src, {lower: false});"
+    },
+    {
+      "id": 89,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Configurator form (prolog(options) / prolog.with(options))",
+      "anchor": "configurator-form-prologoptions--prologwithoptions",
+      "text": "Returns a fresh tag closing over merged options. Per-invocation scope — options never leak to the next call. const irOnly = prolog.with({lower: false}); const ir = irOnlyfoo(X) :- bar(X).; // Equivalent: const ir2 = prolog({lower: false})foo(X) :- bar(X).;"
+    },
+    {
+      "id": 90,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Options",
+      "anchor": "options",
+      "text": "Configurator (prolog(opts) / prolog.with(opts)) accepts: Option Type Default Effect ----------- ------------------------------ ------- ---------------------------------------------------------------------------------------------------------------------- lower boolean true When false, the tag returns the IR Rules dict instead of the lowered runtime fns dict. operators [PrologOpDecl[]](#operators) — Extra operators added on top of the default body op table (per-invocation scope). sourceMap boolean false When true, attach source: {file?, line, col} metadata to each parsed Clause IR. See Source maps. file string — Source file path / URL to attach to each clause's source.file. Only takes effect when sourceMap is true."
+    },
+    {
+      "id": 91,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "prologFile / prologFileAsync",
+      "anchor": "prologfile--prologfileasync",
+      "text": "Filesystem-backed convenience loaders for .pl files. Live in their own subpath so browser bundles without filesystem access don't pull in node:fs. import {prologFile, prologFileAsync} from 'yopl/compile/prolog/file.js'; const rules = prologFile(new URL('./family.pl', import.meta.url)); // Async — right default for parallel loading via Promise.all: const [a, b] = await Promise.all([prologFileAsync(urlA), prologFileAsync(urlB)]); Both wrap node:fs readFileSync / fs/promises.readFile and forward to prolog(source, options). UTF-8 is assumed. Works in Node, Bun, and Deno (Deno via its Node-compat layer). When sourceMap: true is passed, file defaults to url.href (or the string path) so source positions carry the URL through to validator issues and runtime error reports. Override by setting options.file explicitly."
+    },
+    {
+      "id": 92,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Body operators",
+      "anchor": "body-operators",
+      "text": "Beyond what the per-clause clause\\...\\ DSL supports, body context recognizes operator-precedence syntax: Op Priority Type Meaning ---- -------- ---- ------------------------------------------------------------------------------- , 1000 xfy Conjunction (sequencing). ; 1100 xfy Disjunction — mints a fresh $or helper rule per disjunction site. -> 1050 xfy If-then — mints $ite helper. With ; for else: Cond -> Then ; Else. \\+ 900 fy Negation as failure — desugars to Call('not', [G]) (target alias to not/1). Disjunction example: prolog greet(X) :- (X = alice ; X = bob), write(X). ; // transparent disjunction; the parser mints a $or helper rule and // rewrites the body to call it Cut inside ; / -> branches scopes opaquely to the helper — transparent cut requires a dedicated Disjunction IR kind and is deferred until a real use case appears."
+    },
+    {
+      "id": 93,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Goal aliases",
+      "anchor": "goal-aliases",
+      "text": "Symbolic operators in body position auto-alias to yopl runtime predicates (applied at goalize time, not in the op table — so foo(X = Y) in arg position emits Compound('=', ...) while top-level X = Y in body emits Call('eq', ...)): Source op Body call --------- --------- = eq \\= notEq == eq \\== notEq gt = = ge Other body-position operators (e.g. is, =:=, =\\= from rules-math) are regular rules and resolve through the normal call mechanism."
+    },
+    {
+      "id": 94,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Operators",
+      "anchor": "operators",
+      "text": "Define custom operators per-invocation via op/3 (ISO) or op/4 (yopl-canonical aliasing) directives: prolog :- op(700, xfx, =>). % ISO form — emits Compound('=>', [A, B]) :- op(700, xfx, ===, eq). % op/4 form — body-position rewrites to Call('eq', [A, B]) triple(X, Y, Z) :- X => Y, Y === Z. ; Or pre-load them via the configurator's operators option: const tag = prolog.with({ operators: [ {priority: 700, type: 'xfx', name: '=>'}, {priority: 700, type: 'xfx', name: '===', target: 'eq'} ] }); const rules = tag triple(X, Y, Z) :- X => Y, Y === Z. ; PrologOpDecl shape: {name: string, priority: number, type: 'xfx' | 'xfy' | 'yfx' | 'fx' | 'fy', target?: string}. Per-invocation scope: directives mutate a clone of the input op table; the caller's table is never touched, so each prolog\\...\\ evaluation starts from a clean slate."
+    },
+    {
+      "id": 95,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Bare lowercase atoms",
+      "anchor": "bare-lowercase-atoms",
+      "text": "In arg position, bare lowercase identifiers parse as Lit(name) (string-atom literals) — matches yopl's runtime convention where atoms are JS strings: prologcolor(red).; // → {color: Rule with head [Lit('red')]} The per-clause clause\\...\\DSL rejects bare atoms (must quote as\"red\"or useLit('red') interpolation); the strict-Prolog parser accepts them per ISO conventions."
+    },
+    {
+      "id": 96,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "Source maps",
+      "anchor": "source-maps",
+      "text": "When sourceMap: true is set on the configurator, each parsed Clause IR carries an optional source: {file?, line, col} annotation pointing at the first token of the clause head. The lowered runtime fn carries source as a non-enumerable property; validator issues for per-clause errors carry it on the Issue object and tag the human-readable message with [file:line:col]. import {prolog} from 'yopl/compile/prolog'; import {validate} from 'yopl/compile'; const ir = prolog.with({lower: false, sourceMap: true, file: 'rules.pl'}) member(X, [X | ]). member(X, [ | T]) :- member(X, T). ; ir.member.clauses[0].source; // → {file: 'rules.pl', line: 2, col: 3} Default false to skip the per-clause memory cost (50 bytes per clause) in production. Flip on under a debug gate during development. The per-clause clause\\...\\ DSL always carries source (negligible cost per single-clause tag)."
+    },
+    {
+      "id": 97,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "IR equivalence with the clause DSL",
+      "anchor": "ir-equivalence-with-the-clause-dsl",
+      "text": "For the shared subset, prolog\\...\\and the per-clauseclause\\...\\DSL emit byte-identical IR. Thetests/test-prolog-dogfood.jssuite asserts this across representative patterns (simple facts, multi-clause rules with cut + fail, list patterns, dynamic dispatch, inline JS factories). Thebench/bench-parity.js workload confirms behavioral parity at the runtime level. The prolog form additionally handles body operators, op/3 / op/4 directives, goal aliases, bare lowercase atoms in arg positions, and file-name source-mapping — features the per-clause DSL doesn't expose because they only make sense at the program level."
+    },
+    {
+      "id": 98,
+      "page": "compile-prolog",
+      "title": "compile-prolog",
+      "heading": "See also",
+      "anchor": "see-also",
+      "text": "compile-overview — IR + lowering + validation; the per-clause clause\\...\\ DSL. dev-docs/prolog-parser.md — internal design (Pratt, body-expr, goalize, helper rules, polymorphic-tag scaffolding). dev-docs/compiler-ir.md — IR shapes and lowering rationale. rules-math — is/2, =:=, =\\= arithmetic predicates that compose with the strict-Prolog body parser."
+    },
+    {
+      "id": 99,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "rules-bits",
+      "anchor": "rules-bits",
+      "text": "Bitwise rule library."
+    },
+    {
+      "id": 100,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import {rules as bitsRules} from 'yopl/rules/bits.js';"
+    },
+    {
+      "id": 101,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "Predicates",
+      "anchor": "predicates",
+      "text": "Predicates"
+    },
+    {
+      "id": 102,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "bitAnd(X, Y, Z) — X & Y = Z",
+      "anchor": "bitandx-y-z--x--y--z",
+      "text": "Forward-only: requires X and Y to be bound; computes Z. With all three bound, behaves as a check. Cannot be solved backwards because bitwise AND is not invertible (many (X, Y) pairs produce the same Z). const Z = variable('Z'); solve(bitsRules, 'bitAnd', [0b1100, 0b1010, Z], env => { console.log(assemble(Z, env).toString(2)); // 1000 });"
+    },
+    {
+      "id": 103,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "bitOr(X, Y, Z) — X | Y = Z",
+      "anchor": "bitorx-y-z--x--y--z",
+      "text": "Forward (X and Y bound → Z computed; all three bound → check) plus zero-identity reverse mode: queries with X (or Y) bound to 0 resolve via (0, Y, Y) / (X, 0, X) fact clauses. // 0 | Y = 5 → Y = 5 const Y = variable('Y'); solve(bitsRules, 'bitOr', [0, Y, 5], env => console.log(assemble(Y, env))); // 5 // X | 0 = 5 → X = 5 const X = variable('X'); solve(bitsRules, 'bitOr', [X, 0, 5], env => console.log(assemble(X, env))); // 5 Other reverse modes (e.g. X | Y = Z with neither operand at zero) are not enumerated — multiple (X, Y) pairs produce the same Z and the rule won't speculate. The forward path also cuts after success, so identity facts don't double-emit forward solutions like bitOr(0, 5, Z)."
+    },
+    {
+      "id": 104,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "bitXor(X, Y, Z) — X ^ Y = Z",
+      "anchor": "bitxorx-y-z--x--y--z",
+      "text": "Reversible. XOR is its own inverse (X ^ Y ^ Y = X), so any one missing operand can be solved for. Includes shortcut clauses 0 ^ Y = Y, X ^ 0 = X, X ^ X = 0. // Solve for Y: 0b1100 ^ Y = 0b0110 const Y = variable('Y'); solve(bitsRules, 'bitXor', [0b1100, Y, 0b0110], env => { console.log(assemble(Y, env).toString(2)); // 1010 });"
+    },
+    {
+      "id": 105,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "bitNot(X, Y) — Y = ~X",
+      "anchor": "bitnotx-y--y--x",
+      "text": "Reversible bitwise NOT. Either argument may be unbound and is solved for; with both bound the rule behaves as a check."
+    },
+    {
+      "id": 106,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "Use cases",
+      "anchor": "use-cases",
+      "text": "Bitwise predicates are most useful when integrating with code that already speaks bit flags — masking, packing, or parsing fixed-width records: const rules = { ...systemRules, ...bitsRules, // hasFlag(Flags, Mask) — true if all bits in Mask are set in Flags hasFlag: (Flags, Mask) => [head(Flags, Mask), term('bitAnd', Flags, Mask, Mask)] }; For pure-arithmetic work, prefer the rules-math library — bitwise tricks are clever but harder to read."
+    },
+    {
+      "id": 107,
+      "page": "rules-bits",
+      "title": "rules-bits",
+      "heading": "Limitations",
+      "anchor": "limitations",
+      "text": "Operands must be plain JavaScript numbers. The native &, |, ^, operators coerce to 32-bit signed integers, so values outside that range are truncated. bitAnd is not reversible — the AND identities don't usefully constrain a missing operand. bitOr reverses only via the zero-identity facts above (0 | Y = Y, X | 0 = X)."
+    },
+    {
+      "id": 108,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "rules-comp",
+      "anchor": "rules-comp",
+      "text": "Comparison rule library. All comparisons require both operands to be bound and of the same comparable type (number or string)."
+    },
+    {
+      "id": 109,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import {rules as compRules} from 'yopl/rules/comp.js';"
+    },
+    {
+      "id": 110,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "Predicates",
+      "anchor": "predicates",
+      "text": "Predicates"
+    },
+    {
+      "id": 111,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "lt(X, Y) — strictly less",
+      "anchor": "ltx-y--strictly-less",
+      "text": "Succeeds when X console.log('1 console.log('a console.log('never')); // does not fire solve(compRules, 'lt', [1, 'a'], () => console.log('never')); // mixed types fail Use it inside a rule body to constrain a result: const rules = { ...systemRules, ...mathRules, ...compRules, // smallSum(X, Y, Z) — Z = X + Y, and Z [head(X, Y, Z), term('add', X, Y, Z), term('lt', Z, 100)] };"
+    },
+    {
+      "id": 112,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "le(X, Y) — less or equal",
+      "anchor": "lex-y--less-or-equal",
+      "text": "Succeeds when X ≤ Y. Same constraints as lt. Use when an inclusive bound is needed."
+    },
+    {
+      "id": 113,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "gt(X, Y) — strictly greater",
+      "anchor": "gtx-y--strictly-greater",
+      "text": "Succeeds when X > Y. Same constraints as lt. Equivalent to lt(Y, X) but reads more naturally in some contexts."
+    },
+    {
+      "id": 114,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "ge(X, Y) — greater or equal",
+      "anchor": "gex-y--greater-or-equal",
+      "text": "Succeeds when X ≥ Y. Same constraints as lt."
+    },
+    {
+      "id": 115,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "nz(X) — non-zero",
+      "anchor": "nzx--non-zero",
+      "text": "Succeeds when X is anything other than the literal number 0. Useful as a guard before division or to discard the trivial case in a recursion. const rules = { ...systemRules, ...compRules, ...mathRules, // safeDiv(X, Y, Z) — Z = X / Y, only when Y ≠ 0 safeDiv: (X, Y, Z) => [head(X, Y, Z), term('nz', Y), term('div', X, Y, Z)] };"
+    },
+    {
+      "id": 116,
+      "page": "rules-comp",
+      "title": "rules-comp",
+      "heading": "Why so few predicates?",
+      "anchor": "why-so-few-predicates",
+      "text": "The library deliberately stays small. JavaScript's own , === operators do most of the work; what these predicates add is integration with the solver — they participate in backtracking and can be composed with other rules. For one-off comparisons inside an inline goal function, just use the JavaScript operators directly."
+    },
+    {
+      "id": 117,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "rules-logic",
+      "anchor": "rules-logic",
+      "text": "Boolean logic rule library. Operands are coerced to JavaScript booleans with !!."
+    },
+    {
+      "id": 118,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import {rules as logicRules} from 'yopl/rules/logic.js';"
+    },
+    {
+      "id": 119,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "Predicates",
+      "anchor": "predicates",
+      "text": "Predicates"
+    },
+    {
+      "id": 120,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "logicalAnd(X, Y, Z) — Z = X ∧ Y",
+      "anchor": "logicalandx-y-z--z--x--y",
+      "text": "Computes Z from X and Y (forward direction only). With all three bound, behaves as a check. Not reversible: knowing Z = false doesn't pin down whether X or Y is the false one. const Z = variable('Z'); solve(logicRules, 'logicalAnd', [true, false, Z], env => { console.log(assemble(Z, env)); // false });"
+    },
+    {
+      "id": 121,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "logicalOr(X, Y, Z) — Z = X ∨ Y",
+      "anchor": "logicalorx-y-z--z--x--y",
+      "text": "Computes Z from X and Y. Same constraints as logicalAnd."
+    },
+    {
+      "id": 122,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "logicalXor(X, Y, Z) — Z = X ⊕ Y",
+      "anchor": "logicalxorx-y-z--z--x--y",
+      "text": "Reversible. Any one missing operand can be solved for. The same property that makes bitXor reversible applies here. // What value of Y makes (true XOR Y) = false? const Y = variable('Y'); solve(logicRules, 'logicalXor', [true, Y, false], env => { console.log(assemble(Y, env)); // true });"
+    },
+    {
+      "id": 123,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "logicalNot(X, Y) — Y = ¬X",
+      "anchor": "logicalnotx-y--y--x",
+      "text": "Reversible negation. Both (X bound, Y unknown) and (Y bound, X unknown) work."
+    },
+    {
+      "id": 124,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "Use cases",
+      "anchor": "use-cases",
+      "text": "Boolean predicates are useful when boolean state is part of the problem you're solving — not for general short-circuit JavaScript logic, where the native && / || / ! operators are clearer. They become valuable inside reversible rule chains: const rules = { ...systemRules, ...logicRules, // implication(P, Q, R) — R = (P → Q), i.e. (¬P ∨ Q) implication: (P, Q, R, NotP) => [head(P, Q, R), term('logicalNot', P, NotP), term('logicalOr', NotP, Q, R)] };"
+    },
+    {
+      "id": 125,
+      "page": "rules-logic",
+      "title": "rules-logic",
+      "heading": "Limitations",
+      "anchor": "limitations",
+      "text": "logicalAnd and logicalOr are forward-only. All operands are coerced with !!, so any truthy JavaScript value works as input — but the output is always a strict true / false. The wildcard symbol from deep6 is treated as \"any boolean\" and propagates accordingly."
+    },
+    {
+      "id": 126,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "rules-math",
+      "anchor": "rules-math",
+      "text": "Arithmetic rule library. Each predicate defines a relation between its operands and is reversible — given any two of three operands, the rule solves for the third."
+    },
+    {
+      "id": 127,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import {rules as mathRules} from 'yopl/rules/math.js';"
+    },
+    {
+      "id": 128,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "Reversibility, in one example",
+      "anchor": "reversibility-in-one-example",
+      "text": "add(X, Y, Z) is the relation X + Y = Z. With two operands bound, the third is determined: import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import solve from 'yopl'; import {rules as mathRules} from 'yopl/rules/math.js'; const Z = variable('Z'); solve(mathRules, 'add', [2, 3, Z], env => console.log(assemble(Z, env))); // 5 const Y = variable('Y'); solve(mathRules, 'add', [2, Y, 5], env => console.log(assemble(Y, env))); // 3 const X = variable('X'); solve(mathRules, 'add', [X, 3, 5], env => console.log(assemble(X, env))); // 2 With all three operands bound, the predicate behaves as a check: solve(mathRules, 'add', [2, 3, 5], () => console.log('correct')); // fires solve(mathRules, 'add', [2, 3, 6], () => console.log('correct')); // does not fire With fewer than two bound, the predicate fails (it cannot solve for two unknowns)."
+    },
+    {
+      "id": 129,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "Predicates",
+      "anchor": "predicates",
+      "text": "Predicates"
+    },
+    {
+      "id": 130,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "add(X, Y, Z) — X + Y = Z",
+      "anchor": "addx-y-z--x--y--z",
+      "text": "Reversible addition. Includes shortcut clauses for 0 + Y = Y and X + 0 = X so the obvious base cases don't have to go through the general arithmetic path."
+    },
+    {
+      "id": 131,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "sub(X, Y, Z) — X − Y = Z",
+      "anchor": "subx-y-z--x--y--z",
+      "text": "Reversible subtraction. Shortcut clauses for X − 0 = X and X − X = 0."
+    },
+    {
+      "id": 132,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "mul(X, Y, Z) — X × Y = Z",
+      "anchor": "mulx-y-z--x--y--z",
+      "text": "Reversible multiplication. Shortcut clauses for 0 × = 0, × 0 = 0, 1 × X = X, X × 1 = X."
+    },
+    {
+      "id": 133,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "div(X, Y, Z) — X ÷ Y = Z",
+      "anchor": "divx-y-z--x--y--z",
+      "text": "Reversible division. Shortcut clauses for 0 ÷ = 0, X ÷ X = 1, X ÷ 1 = X. No guard against division by zero in the general clause — guard yourself with nz from rules-comp when needed."
+    },
+    {
+      "id": 134,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "neg(X, Y) — Y = −X",
+      "anchor": "negx-y--y--x",
+      "text": "Reversible negation. Shortcut clause for neg(0, 0)."
+    },
+    {
+      "id": 135,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "is(X, Expr) — X = eval(Expr)",
+      "anchor": "isx-expr--x--evalexpr",
+      "text": "Evaluates an arithmetic expression on the right and unifies the result with the left. Mirrors ISO Prolog's X is Expr. Throws on insufficiently-instantiated subterms (matching Prolog's instantiationerror); returns false on type mismatches. import {prolog} from 'yopl/compile/prolog'; import {rules as systemRules} from 'yopl/rules/system.js'; import {rules as mathRules} from 'yopl/rules/math.js'; const rules = { ...systemRules, ...mathRules, ...prolog square(X, Y) :- Y is X X. }; solve(rules, 'square', [4, v('Y')], env => console.log(assemble(v('Y'), env))); // 16 The op-table is registered with is at priority 700 (xfx), so Y is X X parses as is(Y, (X, X)). Surface ops covered: Operator Arity Meaning -------------------------------------------------- ----- ------------------------------------------------ +, -, , / 2 Standard binary arithmetic. // 2 Integer division (Math.trunc(a / b)). mod 2 Modulo (Euclidean — always non-negative result). min, max 2 Numeric min / max. +, - 1 Unary plus / negation. abs, sqrt, floor, ceiling, round, sign 1 Standard math functions. Functor form is also accepted for any of these: Y is abs(X)."
+    },
+    {
+      "id": 136,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "=:=(X, Y) — arithmetic equality",
+      "anchor": "x-y--arithmetic-equality",
+      "text": "Both sides are evaluated as arithmetic expressions (via the same evalExpr walker is/2 uses), then compared with ===. prologq(X) :- X = 7, X =:= 3 + 4.; // succeeds Distinct from unification (= / eq) — X = 3 + 4 would unify X with the compound term 3 + 4, while X =:= 3 + 4 evaluates the RHS arithmetically."
+    },
+    {
+      "id": 137,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "=\\=(X, Y) — arithmetic inequality",
+      "anchor": "x-y--arithmetic-inequality",
+      "text": "Symmetric to =:=. Both sides evaluated; succeeds when the resulting numbers are not ===."
+    },
+    {
+      "id": 138,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "Use cases",
+      "anchor": "use-cases",
+      "text": "Arithmetic predicates shine when composed with each other and with the rest of the rule library. A few patterns: Constrained arithmetic — express a relation as a chain of small reversible steps: const rules = { ...systemRules, ...mathRules, // average(X, Y, A) — A is the average of X and Y average: (X, Y, A, S) => [head(X, Y, A), term('add', X, Y, S), term('div', S, 2, A)] }; Search via the solver — when you don't know which operand is unknown ahead of time, the same rule serves all directions, so callers don't need separate addForward / addReverseY / addReverseX predicates. Type discipline — every predicate refuses non-numeric arguments by failing rather than throwing, so feeding in a string or undefined leads to backtracking instead of a runtime error."
+    },
+    {
+      "id": 139,
+      "page": "rules-math",
+      "title": "rules-math",
+      "heading": "Limitations",
+      "anchor": "limitations",
+      "text": "All operands must be plain JavaScript numbers; BigInt is not supported. Equality uses ===, so 0 + 0.1 === 0.1 is false on some inputs due to IEEE-754 — be careful with the all-bound check form (and with =:= / =\\= on non-integer arithmetic). The general clause commits via cut after a successful arithmetic resolution, so the shortcut clauses are unreachable when the general clause already produces a binding. is/2 is not reversible — the LHS may be a Variable to bind, but the RHS expression must evaluate to a concrete number. For relational arithmetic that solves any one of three operands from the other two, use add / sub / mul / div / neg. / = = (in rules-comp) compare bound numeric values via JS operators directly; they do not evaluate compound expressions on either side. Wrap in is/2 first if you need that: Y is X + 1, Y > 10."
+    },
+    {
+      "id": 140,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "rules-native",
+      "anchor": "rules-native",
+      "text": "Predicates that bridge yopl unification to JS-native built-in types — Array, Map, Set, Date. Kept separate from rules-system so the latter stays focused on generic logic-programming primitives. See dev-docs/native-objects.md for the full design and roadmap (what's shipped vs postponed)."
+    },
+    {
+      "id": 141,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import {rules as nativeRules} from 'yopl/rules/native.js'; // Compose with the rest of the library: import {rules as systemRules} from 'yopl/rules/system.js'; const rules = {...systemRules, ...nativeRules};"
+    },
+    {
+      "id": 142,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "Type predicates",
+      "anchor": "type-predicates",
+      "text": "Predicate Succeeds when ------------ ------------------------------------- isArray(X) X is bound and is a JS Array isMap(X) X is bound and is a Map instance isSet(X) X is bound and is a Set instance isDate(X) X is bound and is a Date instance All four require their argument to be bound; otherwise they fail. solve(rules, 'isArray', 1, 2, () => console.log('array')); solve(rules, 'isMap', [new Map()], () => console.log('map'));"
+    },
+    {
+      "id": 143,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "Array",
+      "anchor": "array",
+      "text": "Array"
+    },
+    {
+      "id": 144,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "arrayList(A, L) — bidirectional Array ↔ cons list",
+      "anchor": "arraylista-l--bidirectional-array--cons-list",
+      "text": "Bind whichever side is unbound. Both bound → structural unification. Both unbound → fail. const L = variable('L'); solve(rules, 'arrayList', [[1, 2, 3], L], env => assemble(L, env)); // → {value: 1, next: {value: 2, next: {value: 3, next: null}}} const A = variable('A'); solve(rules, 'arrayList', [A, makeList([10, 20])], env => assemble(A, env)); // → [10, 20] The list-to-array direction fails on improper lists (non-null, non-cons tail) and on lists with unbound-Variable tails (open lists)."
+    },
+    {
+      "id": 145,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "arrayGet(A, I, X) — forward indexed lookup",
+      "anchor": "arraygeta-i-x--forward-indexed-lookup",
+      "text": "A and I must be bound; I must be a non-negative integer in range. Out-of-bounds fails. With X also bound, behaves as a check. const X = variable('X'); solve(rules, 'arrayGet', [[10, 20, 30], 1, X], env => assemble(X, env)); // → 20 solve(rules, 'arrayGet', [[10, 20, 30], 0, 10], () => console.log('match')); // → match"
+    },
+    {
+      "id": 146,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "arraySet(A, I, X, A2) — immutable single-index override",
+      "anchor": "arrayseta-i-x-a2--immutable-single-index-override",
+      "text": "A, I, X bound; A2 is a new array [...A] with A2[I] = X. I may be in-bounds (replace) or exactly A.length (append-at-end); larger or negative I is rejected to prevent silent hole creation. The original array is not mutated. const Out = variable('Out'); solve(rules, 'arraySet', [[10, 20, 30], 1, 99, Out], env => assemble(Out, env)); // → [10, 99, 30] For multiple overrides, chain calls or build the new array inside a Js body goal."
+    },
+    {
+      "id": 147,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "arrayLength(A, N) — forward length",
+      "anchor": "arraylengtha-n--forward-length",
+      "text": "A bound → N binds to A.length. Reverse mode (build an array of N holes) is intentionally unsupported."
+    },
+    {
+      "id": 148,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "Map",
+      "anchor": "map",
+      "text": "Map"
+    },
+    {
+      "id": 149,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "mapEntries(M, Es) — bidirectional Map ↔ list of [K, V] pairs",
+      "anchor": "mapentriesm-es--bidirectional-map--list-of-k-v-pairs",
+      "text": "Bind whichever side is unbound. When Es is bound, the entries are materialized into a Map and unified against M as Maps (order-independent). When only M is bound, entries emit in M's insertion order. const Es = variable('Es'); const m = new Map([ ['a', 1], ['b', 2] ]); solve(rules, 'mapEntries', [m, Es], env => assemble(Es, env)); // → cons-list of [['a', 1], ['b', 2]]"
+    },
+    {
+      "id": 150,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "mapGet(M, K, V) — forward lookup",
+      "anchor": "mapgetm-k-v--forward-lookup",
+      "text": "M and K must be bound; V binds to M.get(K) if K ∈ M. Reverse-mode (find K from V) is non-deterministic in JS Maps and not supported."
+    },
+    {
+      "id": 151,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "mapHas(M, K) — membership predicate",
+      "anchor": "maphasm-k--membership-predicate",
+      "text": "Both M and K must be bound."
+    },
+    {
+      "id": 152,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "Set",
+      "anchor": "set",
+      "text": "Set"
+    },
+    {
+      "id": 153,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "setItems(S, Items) — bidirectional Set ↔ list",
+      "anchor": "setitemss-items--bidirectional-set--list",
+      "text": "Same shape as mapEntries. When Items is bound, builds a Set and unifies as Sets (order-independent)."
+    },
+    {
+      "id": 154,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "setHas(S, X) — membership predicate",
+      "anchor": "sethass-x--membership-predicate",
+      "text": "Both S and X must be bound."
+    },
+    {
+      "id": 155,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "Date",
+      "anchor": "date",
+      "text": "Component bag C is a JS object with optional fields: {year?, month?, day?, hour?, minute?, second?, ms?} Month is 0-based (matching JS Date.prototype.getMonth). When constructing, missing fields default to 1970/0/1/0/0/0/0."
+    },
+    {
+      "id": 156,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "dateTimestamp(D, Ms) — bidirectional D ↔ epoch ms",
+      "anchor": "datetimestampd-ms--bidirectional-d--epoch-ms",
+      "text": "TZ-agnostic. D bound → Ms = D.getTime(). Ms bound → D = new Date(Ms)."
+    },
+    {
+      "id": 157,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "dateComponents(D, C) — bidirectional D ↔ component bag (local time)",
+      "anchor": "datecomponentsd-c--bidirectional-d--component-bag-local-time",
+      "text": "D bound → C is filled with the local-time components. C bound → D = new Date(year, month, day, ...) constructed from local-time components. const Y = variable('Y'), M = variable('M'); const d = new Date(2026, 4, 9); // May 9 2026 local solve(rules, 'dateComponents', [d, {year: Y, month: M}], env => { console.log(assemble(Y, env), assemble(M, env)); // 2026 4 });"
+    },
+    {
+      "id": 158,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "dateComponentsUTC(D, C) — bidirectional D ↔ component bag (UTC)",
+      "anchor": "datecomponentsutcd-c--bidirectional-d--component-bag-utc",
+      "text": "Same as dateComponents but uses getUTCFullYear / getUTCMonth / … and Date.UTC(...). Recommended default for logic programs that should produce TZ-independent answers."
+    },
+    {
+      "id": 159,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "Pairs cleanly with the Lit-walker",
+      "anchor": "pairs-cleanly-with-the-lit-walker",
+      "text": "The component bag is partial — only the fields you care about. Combined with the Lit-walker, partial-bag pattern matching is declarative: import {rule, clause} from 'yopl/compile/clause.js'; import {Lit, Var, lowerRules} from 'yopl/compile'; const myRules = lowerRules([rule('extractYear', 2)(clause(D, Y) :- dateComponentsUTC(D, ${Lit({year: Var('Y')})}))]);"
+    },
+    {
+      "id": 160,
+      "page": "rules-native",
+      "title": "rules-native",
+      "heading": "See also",
+      "anchor": "see-also",
+      "text": "Home — module overview. rules-system — generic logic primitives. compile-overview — the rule compiler and Lit-walker."
+    },
+    {
+      "id": 161,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "rules-system",
+      "anchor": "rules-system",
+      "text": "Built-in helpers and control predicates. Provides both the low-level term builders used to write rules and a rules object you can spread into your own rule database. See Writing rules for the conceptual introduction; this page is a per-export reference."
+    },
+    {
+      "id": 162,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import {head, term, list, listHead, rest, call, cut, fail, halt, isBound, rules as systemRules} from 'yopl/rules/system.js';"
+    },
+    {
+      "id": 163,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "Term builders",
+      "anchor": "term-builders",
+      "text": "Helper Returns Description --------------------- ------------------------------ ------------------------------------------------------------------------------------ head(...args) {args} Rule head with the given argument vector. term(name, ...args) {name, args} Structured goal term. list(...args) cons-list (or null if empty) Build a yopl cons-list. Wrap the last arg in rest() to splice in an explicit tail. listHead(...args) cons-list Like list, but the last argument is the tail directly. Requires ≥ 2 args. rest(value) Tail Mark a value as the tail position for list. import {head, term, list, rest, listHead} from 'yopl/rules/system.js'; head(1, 2, 3); // → {args: [1, 2, 3]} term('member', X, list); // → {name: 'member', args: [X, list]} list(1, 2, 3); // → {value: 1, next: {value: 2, next: {value: 3, next: null}}} list(1, 2, rest(tail)); // tail spliced in at the end listHead(1, 2, tail); // {value: 1, next: {value: 2, next: tail}}"
+    },
+    {
+      "id": 164,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "Inline-goal helpers",
+      "anchor": "inline-goal-helpers",
+      "text": "These are JavaScript functions you place directly in a rule body to express side effects, computations, or control flow that the unifier cannot describe on its own. Helper Description ------------------ ----------------------------------------------------------------------------------------- fail Always fails — forces backtracking. halt Aborts the proof search by clearing the driver stack. cut(sys) Builds a Prolog-style cut. Pass the trailing ...sys rest-args from the rule definition. call(X) Meta-call — evaluate X (a goal name, term, or bound variable) as a goal. isBound(...vars) Succeeds when every supplied variable is bound."
+    },
+    {
+      "id": 165,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "fail",
+      "anchor": "fail",
+      "text": "Always fails. Combined with cut, it implements negation as failure: prove the negated goal, commit, then fail — leaving any alternative clauses to handle the \"succeed\" case. const rules = { // alwaysFails(X) has no solutions, no matter the argument. alwaysFails: () => [head(), fail] };"
+    },
+    {
+      "id": 166,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "halt",
+      "anchor": "halt",
+      "text": "Empties the solver's choice-point stack. Use it as an exception-style abort when something has gone irrecoverably wrong inside the proof. Unlike cut, halt stops the entire search, not just the current rule. The user-visible callback for the solution that triggered halt does not fire. const rules = { validate: X => [head(X), env => X.isBound(env) || (console.error('unbound'), false), halt] };"
+    },
+    {
+      "id": 167,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "cut(sys)",
+      "anchor": "cutsys",
+      "text": "The Prolog ! cut operator. Commits to the current clause: any alternative clauses for the same predicate are pruned, as is any backtracking within the current clause that would happen below the cut. Pass the trailing ...sys rest-args from the rule definition so cut can locate the choice-point frame. Use cut for: \"first match wins\" — memberchk-style lookups where you only care that an element exists. guarded clauses — when the head match isn't enough to disambiguate but a side-condition is. negation as failure — paired with fail. const rules = { // member that stops at the first match member: [(V, X, ...sys) => [head(list(V, rest(X)), V), cut(sys)], (V, X) => [head({next: X}, V), term('member', X, V)]] };"
+    },
+    {
+      "id": 168,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "call(X)",
+      "anchor": "callx",
+      "text": "Higher-order meta-call. The argument is one of: a string — interpreted as a rule name with no arguments. a structured term {name, args}. a logical variable that is bound to one of the above. call is what makes higher-order predicates like map, filter, foldl, and compose possible — they receive a callable name and synthesize a call(term(F, …)) for each list element. const rules = { ...systemRules, // Apply the predicate F to X. apply: (F, X) => [head(F, X), call(term(F, X))] };"
+    },
+    {
+      "id": 169,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "isBound(...vars)",
+      "anchor": "isboundvars",
+      "text": "Succeeds when every supplied variable is currently bound in the environment. Useful as a guard before code that does direct value extraction (X.get(env)), so the rule can fail cleanly when invoked with an unground argument instead of crashing on undefined. const rules = { doubleNumber: (X, Y) => [ head(X, Y), isBound(X), // refuse if X is still unbound env => (env.bindVal(Y.name, X.get(env) 2), true) ] };"
+    },
+    {
+      "id": 170,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "The rules object",
+      "anchor": "the-rules-object",
+      "text": "Spreadable rule database. The remainder of this section covers each predicate, why it exists, and how to use it."
+    },
+    {
+      "id": 171,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "Type predicates",
+      "anchor": "type-predicates",
+      "text": "isVar, isNonVar, isNumber, isString, isNull, isUndefined — all unary, all check the type of their single argument in the current environment. They are guards: succeed when the type matches, fail otherwise. const X = variable('X'); solve(systemRules, 'isVar', [X], () => console.log('still unbound')); solve(systemRules, 'isNumber', [42], () => console.log('numeric')); Use them inside a rule body to refuse to commit when the input is the wrong shape: const rules = { ...systemRules, greet: X => [head(X), term('isString', X), env => (console.log('hi,', X.get(env)), true)] }; For JS-native type tests (isArray, isMap, isSet, isDate) see rules-native."
+    },
+    {
+      "id": 172,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "eq / unify",
+      "anchor": "eq--unify",
+      "text": "eq(X, Y); Succeeds when X and Y unify. The two names are aliases — unify is provided for readability when you want to emphasize that the operation is unification, not value equality. eq is the building block of higher-level predicates: most rules effectively call eq implicitly through head matching, but you sometimes want it as an explicit body goal — for example to force two parameters to share a value at a specific point in the body. solve(systemRules, 'eq', [X, 42], env => { // X is bound to 42 here });"
+    },
+    {
+      "id": 173,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "unifyOpts(X, Y, Opts)",
+      "anchor": "unifyoptsx-y-opts",
+      "text": "unifyOpts(X, Y, Opts); Unify X and Y with a per-call deep6 options bag. The env's baseline options is restored before the goal returns, so the override is scoped to a single unification. Opts must be bound to a non-null JS object. Recognized keys: Key Effect ----------------- ------------------------------------------------------------------------------ openObjects plain objects: unify only common keys (solve sets this to true by default) openArrays arrays: unify only at common indices openMaps Maps: unify only at common keys openSets Sets: open-membership semantics loose == instead of === for primitives (1 == \"1\") circular track visited nodes; safe with cyclic structures ignoreFunctions skip function-vs-function comparison signedZero distinguish +0 and -0 symbols also compare symbol-keyed properties // Strict-equality clause: opt OUT of openObjects so both sides must // have the same key set. const rules = lowerRules([rule('strictEq', 2)(clause(X, Y) :- unifyOpts(X, Y, ${Lit({openObjects: false})}))]); The third argument is an ordinary JS value (not IR) when called at the runtime boundary, but inside a clause source you must wrap it with Lit({...}) — raw plain-object interpolation throws via the auto-wrap fence. See compile-overview for the full auto-wrap policy."
+    },
+    {
+      "id": 174,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "notEq / notUnifiable",
+      "anchor": "noteq--notunifiable",
+      "text": "notEq(X, Y); Succeeds when X and Y cannot unify. Implemented as the standard Prolog \\\\= idiom — try to unify, then cut + fail if successful; otherwise the second clause succeeds. solve(systemRules, 'notEq', [1, 2], () => console.log('different')); // fires solve(systemRules, 'notEq', [1, 1], () => console.log('different')); // does not fire Because this is negation as failure, both arguments must be sufficiently bound at the call site for the result to be meaningful."
+    },
+    {
+      "id": 175,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "not(Goal)",
+      "anchor": "notgoal",
+      "text": "not(Goal); Negation as failure: succeeds when Goal (a string, structured term, or bound variable) cannot be proven. Implemented as call(Goal), cut, fail followed by a default-true clause. solve({...systemRules}, 'not', [term('eq', 1, 2)], () => console.log('1 ≠ 2')); // fires solve({...systemRules}, 'not', [term('eq', 1, 1)], () => console.log('1 ≠ 1')); // does not fire"
+    },
+    {
+      "id": 176,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "isUnifiable(X, Y)",
+      "anchor": "isunifiablex-y",
+      "text": "Succeeds when X and Y would unify, without actually committing to the binding. Implemented as not(not(eq(X, Y))) — the double negation tests for satisfiability and then discards the bindings. Use it for \"could these be the same?\" checks where you don't want to leak the bindings into the surrounding goal chain."
+    },
+    {
+      "id": 177,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "true",
+      "anchor": "true",
+      "text": "true; A nullary always-succeeds rule. Useful as a placeholder body or as a \"no-op\" in conditional constructions. const rules = { ...systemRules, maybe: P => [head(P), term('not', term('not', P))] // \"P is satisfiable\" };"
+    },
+    {
+      "id": 178,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "once(Goal)",
+      "anchor": "oncegoal",
+      "text": "Run Goal, commit to its first solution, and stop. Equivalent to call(Goal), cut. const rules = { ...systemRules, ...mathRules, // First positive number in a list — once we find one, stop. firstPositive: (L, X) => [head(L, X), term('member', L, X), term('lt', 0, X)], firstPositiveOnce: (L, X) => [head(L, X), term('once', term('firstPositive', L, X))] };"
+    },
+    {
+      "id": 179,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "conjunction(List) and disjunction(List)",
+      "anchor": "conjunctionlist-and-disjunctionlist",
+      "text": "conjunction succeeds when every goal in List succeeds (logical AND). disjunction succeeds when any goal in List succeeds (logical OR). Both take a yopl cons-list of goals as their single argument. import {list, term} from 'yopl/rules/system.js'; solve({...systemRules}, 'conjunction', [list(term('eq', 1, 1), term('eq', 2, 2))], () => console.log('both held')); These are mostly useful when you build the list of goals dynamically — for static cases you can just inline the goals as body terms."
+    },
+    {
+      "id": 180,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "counterExample(A, B) and implies(A, B)",
+      "anchor": "counterexamplea-b-and-impliesa-b",
+      "text": "counterExample(A, B) succeeds when A holds but B does not — i.e. it found a witness against the implication \"A ⇒ B\". implies(A, B) succeeds when no such counterexample exists — i.e. for every solution of A, B also holds. Implemented as not(counterExample(A, B)). These let you express simple universally-quantified properties: // Every element in list is a number. solve({...systemRules}, 'implies', [term('member', list, X), term('isNumber', X)], () => console.log('all numeric'));"
+    },
+    {
+      "id": 181,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "Higher-order: map, filter, foldl, foldr, compose, converse",
+      "anchor": "higher-order-map-filter-foldl-foldr-compose-converse",
+      "text": "These take a predicate name (passed by name, as a string or term) and apply it to elements of a cons-list. Internally they use call(term(F, …)) to invoke the predicate on each element. Predicate Meaning ---------------------- ----------------------------------------------------------------------------------------------- map(F, L, R) R is the result of applying binary F(In, Out) to every element of L. filter(P, L, R) R contains the elements of L for which the unary predicate P succeeds. foldl(F, A, L, R) Left fold: R is the result of F(Acc, Elem, NewAcc) applied left-to-right starting from A. foldr(F, A, L, R) Right fold: same combiner, applied right-to-left. compose(F, G, X, Y) Y = F(G(X)). F and G are binary predicates Pred(In, Out). converse(F, X, Y, Z) converse(F)(X, Y) = F(Y, X) — argument-swapping wrapper. const rules = { ...systemRules, ...mathRules, // square(X, Y) — Y is XX square: (X, Y) => [head(X, Y), term('mul', X, X, Y)] }; const In = list(1, 2, 3, 4), Out = variable('Out'); solve(rules, 'map', ['square', In, Out], env => { console.log(assemble(Out, env)); // list of 1, 4, 9, 16 });"
+    },
+    {
+      "id": 182,
+      "page": "rules-system",
+      "title": "rules-system",
+      "heading": "Composing libraries",
+      "anchor": "composing-libraries",
+      "text": "Spread systemRules together with the topical libraries to get a single database: import solve from 'yopl'; import {rules as systemRules} from 'yopl/rules/system.js'; import {rules as compRules} from 'yopl/rules/comp.js'; import {rules as mathRules} from 'yopl/rules/math.js'; const rules = { ...systemRules, ...compRules, ...mathRules, myRule: () => [/ … /] };"
+    },
+    {
+      "id": 183,
+      "page": "solve",
+      "title": "solve",
+      "heading": "solve",
+      "anchor": "solve",
+      "text": "The default, synchronous, callback-style solver — and the main public entry point of yopl. This is the page to read first if you want to understand what all the solvers do; the other three pages describe how their driver wrapper differs from this one."
+    },
+    {
+      "id": 184,
+      "page": "solve",
+      "title": "solve",
+      "heading": "What a solver actually does",
+      "anchor": "what-a-solver-actually-does",
+      "text": "A solver is the engine that takes a rule database, a goal to prove, and an environment of logic variables, and runs SLD-resolution with backtracking until either: it finds a binding of the variables that satisfies the goal — a solution, or it exhausts the search space — failure. Internally, all four solvers in yopl share the same proof loop (prove): an explicit stack of choice points and goal frames, env.push() / env.pop() to checkpoint and undo unifications on backtrack, and a small instruction set (POP, rule expansion). What differs between the four files is not the proof algorithm — it is only how each one delivers solutions back to the caller and how it invokes JavaScript-implemented goal predicates."
+    },
+    {
+      "id": 185,
+      "page": "solve",
+      "title": "solve",
+      "heading": "Why four solvers?",
+      "anchor": "why-four-solvers",
+      "text": "JavaScript gives us two independent axes for that delivery: Push (callback) Pull (generator) --------- ------------------- -------------------- Sync solve solvers/gen Async solvers/async solvers/asyncGen Two questions decide which one you want: Do any of your goal predicates or your result handler need to await? If yes, you need an async solver — its prove loop is async and awaits any inline-function goal you supply, and the async callback variant also awaits the result callback before backtracking. Sync solvers will silently treat a returned Promise as truthy and break. Do you want to pull solutions lazily, stop after the first one, or interleave them with other work? If yes, you want a generator-based solver. With a callback solver the engine drives you; with a generator you drive the engine and can simply break out of the for loop. solve is the synchronous, push-based combination: the solver runs to completion in one synchronous call, invoking your callback once per solution."
+    },
+    {
+      "id": 186,
+      "page": "solve",
+      "title": "solve",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import solve from 'yopl'; // or, equivalently: import solve from 'yopl/solve.js';"
+    },
+    {
+      "id": 187,
+      "page": "solve",
+      "title": "solve",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "solve(rules, name, args, callback): void Parameter Type Description ---------- -------------------- --------------------------------------------------------------------- rules Rules Rule database — a {name: rule} object. name string Name of the initial goal to prove. args unknown[] Argument vector that will be unified against the matching rule heads. callback (env: Env) => void Invoked once per solution with the live unification environment. The callback receives the live environment — the same one the solver is about to backtrack. Read what you need from it (typically with assemble(variable, env) from deep6/traverse/assemble.js) before you return; do not stash env for later use. The callback's return value is ignored. The solver always continues searching for the next solution after it returns. To stop early, throw — there is no built-in cancellation in the sync callback driver. If you need clean early termination, use solvers-gen and break out of the for loop instead."
+    },
+    {
+      "id": 188,
+      "page": "solve",
+      "title": "solve",
+      "heading": "When to choose solve",
+      "anchor": "when-to-choose-solve",
+      "text": "Your rules and predicates are pure JS, no await needed. You want all solutions (or you are happy to enumerate them all even if you only use the first few), and you are fine processing them inside the callback. You want the simplest, lowest-overhead driver — no generator suspension, no microtask scheduling. If any of these don't hold, see the other three solver pages."
+    },
+    {
+      "id": 189,
+      "page": "solve",
+      "title": "solve",
+      "heading": "Example",
+      "anchor": "example",
+      "text": "import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import solve from 'yopl'; const rules = { member: [(V, X) => [{args: [{value: V, next: X}, V]}], (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]] }; const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}}; const X = variable('X'); solve(rules, 'member', [list, X], env => { console.log('X =', assemble(X, env)); }); // X = 1 // X = 2 // X = 3"
+    },
+    {
+      "id": 190,
+      "page": "solve",
+      "title": "solve",
+      "heading": "Rule shape (shared by all four solvers)",
+      "anchor": "rule-shape-shared-by-all-four-solvers",
+      "text": "A rule is a function — or an array of functions for a disjunction — that receives a fresh batch of logical variables and returns an array of terms. The first term is the rule head ({args: [...]}); the rest are body goals. const rules = { member: [(V, X) => [{args: [{value: V, next: X}, V]}], (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]] }; A body goal can be: a structured term: {name: 'member', args: [X, V]} a bare string (rule name with no args): 'true' an inline JS function (env, goals, stack) => boolean | GoalFrame for predicates implemented directly in JavaScript. In the async solvers this function may be async, and the proof loop will await it. See rules-system for helpers (head, term, list, cut, call, …) that build these shapes ergonomically."
+    },
+    {
+      "id": 191,
+      "page": "solvers-async",
+      "title": "solvers-async",
+      "heading": "solvers-async",
+      "anchor": "solvers-async",
+      "text": "Asynchronous, callback-style solver. Same proof engine as solve, with two await points added so it can cooperate with Promise-returning code."
+    },
+    {
+      "id": 192,
+      "page": "solvers-async",
+      "title": "solvers-async",
+      "heading": "Why an async driver?",
+      "anchor": "why-an-async-driver",
+      "text": "The synchronous solvers cannot host any goal that needs to wait — there is nowhere for them to suspend. If a JS-implemented predicate has to read a file, query a database, call an HTTP API, or even just yield to the event loop, the proof loop has to be async and await it. That is exactly what solvers/async does: Inline-function goal predicates may be async. When the proof loop encounters an inline (env, goals, stack) => … goal, it awaits the result before deciding whether to continue, push a sub-frame, or backtrack. Sync solvers would treat the returned Promise as truthy and produce wrong proofs. The result callback may be async. The solver awaits the callback before backtracking, so a callback that, say, writes each solution to a database will not race ahead of the proof loop or cause solutions to be processed out of order. The cost is that the entire proof loop runs as an async function: every step goes through a microtask, which is meaningfully slower than the sync driver. Use the sync solvers when you can; use this one when you must."
+    },
+    {
+      "id": 193,
+      "page": "solvers-async",
+      "title": "solvers-async",
+      "heading": "When to choose solvers-async",
+      "anchor": "when-to-choose-solvers-async",
+      "text": "One or more goal predicates need to await (I/O, timers, async APIs, dynamic import(), …). The per-solution callback needs to await (e.g. it persists or forwards each solution). You want a callback-style API and don't need lazy enumeration. If you do, use solvers-asyncGen. If neither of those applies, prefer solve — it is significantly cheaper."
+    },
+    {
+      "id": 194,
+      "page": "solvers-async",
+      "title": "solvers-async",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import asyncSolve from 'yopl/solvers/async.js';"
+    },
+    {
+      "id": 195,
+      "page": "solvers-async",
+      "title": "solvers-async",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "asyncSolve(rules, name, args, callback): Promise Same parameters as solve. The returned promise resolves when the search space is exhausted (and after the last callback invocation has settled)."
+    },
+    {
+      "id": 196,
+      "page": "solvers-async",
+      "title": "solvers-async",
+      "heading": "Example",
+      "anchor": "example",
+      "text": "import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import asyncSolve from 'yopl/solvers/async.js'; const rules = { // an async predicate: pretend this is a database lookup fetchUser: [ (Id, Name) => [ {args: [Id, Name]}, async (env, goals, stack) => { const row = await db.users.find(assemble(Id, env)); return env.bindVal(Name.name, row.name) ? goals : null; } ] ] }; const Name = variable('Name'); await asyncSolve(rules, 'fetchUser', [42, Name], async env => { await log(found ${assemble(Name, env)}); });"
+    },
+    {
+      "id": 197,
+      "page": "solvers-asyncGen",
+      "title": "solvers-asyncGen",
+      "heading": "solvers-asyncGen",
+      "anchor": "solvers-asyncgen",
+      "text": "Asynchronous, pull-based solver. Combines the laziness of solvers-gen with the await-friendliness of solvers-async."
+    },
+    {
+      "id": 198,
+      "page": "solvers-asyncGen",
+      "title": "solvers-asyncGen",
+      "heading": "Why an async generator driver?",
+      "anchor": "why-an-async-generator-driver",
+      "text": "This is the corner of the four-solver matrix you reach when you need both: await inside the proof loop — because some goal predicate has to do I/O, hit a remote service, or otherwise wait. Sync solvers cannot host such predicates. Lazy, caller-driven enumeration — because you want to stop after the first solution, take only the first N, interleave solutions with other work, or compose them through async iterator utilities. Callback solvers cannot give you that without contortions. The proof loop is async, so inline-function goal predicates may be async and the engine awaits them exactly like solvers-async. On top of that it yields each solution back to the caller, so the engine pauses at every successful proof until the consumer asks for the next one — no callback ever runs ahead of (or behind) the consumer. This is the most powerful driver, and also the most expensive one: every step goes through both an async-function microtask and a generator suspension. Use it when you actually need both axes."
+    },
+    {
+      "id": 199,
+      "page": "solvers-asyncGen",
+      "title": "solvers-asyncGen",
+      "heading": "When to choose solvers-asyncGen",
+      "anchor": "when-to-choose-solvers-asyncgen",
+      "text": "You need await inside goal predicates and you want lazy, take-N-style enumeration. You want to feed solutions into an async pipeline (for await, async iterator utilities, streaming response, etc.). You want clean early termination (break) without throwing. If you only need one of the two axes, pick the cheaper specialised driver: async predicates, but happy with a callback → solvers-async lazy enumeration, but pure-sync predicates → solvers-gen neither → solve"
+    },
+    {
+      "id": 200,
+      "page": "solvers-asyncGen",
+      "title": "solvers-asyncGen",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import asyncGen from 'yopl/solvers/asyncGen.js';"
+    },
+    {
+      "id": 201,
+      "page": "solvers-asyncGen",
+      "title": "solvers-asyncGen",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "asyncGen(rules, name, args): AsyncGenerator Same rules / name / args semantics as solve. Each yielded value is the live unification environment for one solution; read what you need from it before resuming the iterator, since the next step will backtrack and reuse it."
+    },
+    {
+      "id": 202,
+      "page": "solvers-asyncGen",
+      "title": "solvers-asyncGen",
+      "heading": "Example — take the first match",
+      "anchor": "example--take-the-first-match",
+      "text": "import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import asyncGen from 'yopl/solvers/asyncGen.js'; const X = variable('X'); for await (const env of asyncGen(rules, 'lookup', [42, X])) { console.log(assemble(X, env)); break; // stops the proof loop cleanly, even mid-await }"
+    },
+    {
+      "id": 203,
+      "page": "solvers-asyncGen",
+      "title": "solvers-asyncGen",
+      "heading": "Example — bounded streaming",
+      "anchor": "example--bounded-streaming",
+      "text": "async function take(n, source) { let i = 0; for await (const v of source) { if (i++ >= n) return; yield v; } } for await (const env of take(5, asyncGen(rules, 'fetchUser', [Id, Name]))) { await respond(assemble(Name, env)); }"
+    },
+    {
+      "id": 204,
+      "page": "solvers-gen",
+      "title": "solvers-gen",
+      "heading": "solvers-gen",
+      "anchor": "solvers-gen",
+      "text": "Synchronous, pull-based solver. Same proof engine as solve, but exposed as a generator function so the caller drives enumeration instead of being called back."
+    },
+    {
+      "id": 205,
+      "page": "solvers-gen",
+      "title": "solvers-gen",
+      "heading": "Why a generator driver?",
+      "anchor": "why-a-generator-driver",
+      "text": "A callback-style solver hands you every solution it finds, whether you want them or not. A generator-style solver lets the caller decide when (and whether) to ask for the next one. That changes what is easy: Lazy enumeration. The proof loop suspends after each yield env and only resumes on the next it.next() (or the next iteration of for...of). If you only need the first solution, the solver only does the work for the first solution. Clean early termination. break out of a for...of loop and the generator's return() cleans up — no exceptions, no flag variables. With solve the only way to stop early is to throw. Composition. You can wrap, filter, map, take, or zip solution streams with any generator utility. Inversion of control. Your code stays on the outside of the loop. This is often easier to integrate into existing iteration code than a callback that fires N times in the middle of a function. The trade-off is that the proof loop is now a JavaScript generator, which has some overhead per yield, and goal predicates are still called synchronously — if you need await inside a predicate or between solutions, use solvers-asyncGen instead."
+    },
+    {
+      "id": 206,
+      "page": "solvers-gen",
+      "title": "solvers-gen",
+      "heading": "When to choose solvers-gen",
+      "anchor": "when-to-choose-solvers-gen",
+      "text": "You want only the first N solutions, or you want to stop as soon as some condition is met. You want to interleave solutions with other synchronous work without nesting it inside a callback. You want to pipe solutions through generator utilities. Your goal predicates are pure synchronous JS (no await)."
+    },
+    {
+      "id": 207,
+      "page": "solvers-gen",
+      "title": "solvers-gen",
+      "heading": "Import",
+      "anchor": "import",
+      "text": "import gen from 'yopl/solvers/gen.js';"
+    },
+    {
+      "id": 208,
+      "page": "solvers-gen",
+      "title": "solvers-gen",
+      "heading": "Signature",
+      "anchor": "signature",
+      "text": "gen(rules, name, args): Generator rules, name, and args mean exactly what they do in solve. The returned generator yields the live unification environment once per solution. Read what you need from each env before resuming the generator — the next next() call will backtrack and rewrite it."
+    },
+    {
+      "id": 209,
+      "page": "solvers-gen",
+      "title": "solvers-gen",
+      "heading": "Example — first solution only",
+      "anchor": "example--first-solution-only",
+      "text": "import {variable} from 'deep6/env.js'; import assemble from 'deep6/traverse/assemble.js'; import gen from 'yopl/solvers/gen.js'; const rules = { member: [(V, X) => [{args: [{value: V, next: X}, V]}], (V, X) => [{args: [{next: X}, V]}, {name: 'member', args: [X, V]}]] }; const list = {value: 1, next: {value: 2, next: {value: 3, next: null}}}; const X = variable('X'); const it = gen(rules, 'member', [list, X]); const {value: env} = it.next(); console.log(assemble(X, env)); // 1 // no further work is done — the generator is discarded"
+    },
+    {
+      "id": 210,
+      "page": "solvers-gen",
+      "title": "solvers-gen",
+      "heading": "Example — bounded enumeration",
+      "anchor": "example--bounded-enumeration",
+      "text": "let count = 0; for (const env of gen(rules, 'member', [list, X])) { console.log(assemble(X, env)); if (++count === 2) break; // stops the proof loop cleanly } // 1 // 2"
+    }
+  ]
+}

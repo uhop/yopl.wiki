@@ -1,4 +1,4 @@
-# Dashboard
+# yopl
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
@@ -7,6 +7,10 @@
 [npm-url]: https://npmjs.org/package/yopl
 [node-ci-img]: https://github.com/uhop/yopl/actions/workflows/tests.yml/badge.svg
 [node-ci-url]: https://github.com/uhop/yopl/actions/workflows/tests.yml
+
+# Search
+
+&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/yopl)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fyopl&type=wikis).
 
 # About
 

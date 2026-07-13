@@ -51,10 +51,10 @@ parsed IR attached under`Symbol.for('yopl.ir')`; pass `{lower: false}`via the co
 
 ### `prologFile` / `prologFileAsync`
 
-Filesystem-backed convenience loaders at `yopl/compile/prolog/file`:
+Filesystem-backed convenience loaders at `yopl/compile/prolog/file.js`:
 
 ```js
-import {prologFile, prologFileAsync} from 'yopl/compile/prolog/file';
+import {prologFile, prologFileAsync} from 'yopl/compile/prolog/file.js';
 const rules = prologFile(new URL('./family.pl', import.meta.url));
 const [a, b] = await Promise.all([prologFileAsync(urlA), prologFileAsync(urlB)]);
 ```
@@ -72,12 +72,12 @@ Three explicit subpath exports replace the older
 `yopl/compile/<file>.js` deep imports (which still resolve via the
 wildcard fallback):
 
-| Subpath                    | Surface                                                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yopl/compile`             | IR constructors + `lowerRule` / `lowerRules` + `validate` / `validateOrThrow` + the `IR` symbol + `open` / `soft` / `_` / `any` from deep6. |
-| `yopl/compile/clause`      | Per-clause DSL: `rule`, `clause`.                                                                                                           |
-| `yopl/compile/prolog`      | Strict-Prolog tags: `prolog`, `prologClause`.                                                                                               |
-| `yopl/compile/prolog/file` | `prologFile`, `prologFileAsync`.                                                                                                            |
+| Subpath                       | Surface                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yopl/compile`                | IR constructors + `lowerRule` / `lowerRules` + `validate` / `validateOrThrow` + the `IR` symbol + `open` / `soft` / `_` / `any` from deep6. |
+| `yopl/compile/clause.js`      | Per-clause DSL: `rule`, `clause`.                                                                                                           |
+| `yopl/compile/prolog`         | Strict-Prolog tags: `prolog`, `prologClause`.                                                                                               |
+| `yopl/compile/prolog/file.js` | `prologFile`, `prologFileAsync`.                                                                                                            |
 
 Full TypeScript typings for each. Backfilled the `IR` symbol export
 in `yopl/compile/ir.d.ts` (was emitted at runtime but missing from
@@ -233,7 +233,7 @@ and `Date`.
   `wildcard`, `literal`, `cons`, `compound`) and 4 Goal kinds (`call`, `cut`,
   `fail`, `js`), plus `Clause` and `Rule`. Lowering is the only place that
   knows the runtime rule shape; front-ends emit IR.
-  - **Per-clause front-end** (`compile/clause/`). Tagged-template DSL:
+  - **Per-clause front-end** (`compile/clause.js`). Tagged-template DSL:
     ```js
     rule('member', 2)(clause`(X, [X | _])`, clause`(X, [_ | T]) :- member(X, T)`);
     ```
